@@ -1,24 +1,10 @@
 """Tests de la table des collaborateurs."""
 
 import pytest
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from epicevents.models import Collaborator, Role, RoleName
-
-
-def make_collaborator(session, role_name=RoleName.COMMERCIAL, email="bill@epicevents.io", number="EMP-001"):
-    role = session.scalar(select(Role).where(Role.name == role_name))
-    collaborator = Collaborator(
-        employee_number=number,
-        full_name="Bill Boquet",
-        email=email,
-        password_hash="pas-encore-de-hachage",
-        role=role,
-    )
-    session.add(collaborator)
-    session.commit()
-    return collaborator
+from epicevents.models import Collaborator, RoleName
+from tests.factories import make_collaborator
 
 
 def test_new_collaborator_is_active_and_linked_to_its_department(session):

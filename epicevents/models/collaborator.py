@@ -19,6 +19,7 @@ class Collaborator(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     role = relationship("Role", back_populates="collaborators")
+    clients = relationship("Client", back_populates="commercial_contact", passive_deletes="all")
 
     def __repr__(self) -> str:
         return f"<Collaborator {self.employee_number} {self.email}>"
