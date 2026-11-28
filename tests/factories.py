@@ -1,10 +1,11 @@
 """Fabriques de données de test partagées entre les fichiers de tests."""
 
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from sqlalchemy import select
 
-from epicevents.models import Client, Collaborator, Contract, Role, RoleName
+from epicevents.models import Client, Collaborator, Contract, Event, Role, RoleName
 
 
 def make_collaborator(session, role_name=RoleName.COMMERCIAL, email="bill@epicevents.io", number="EMP-001"):
@@ -39,3 +40,18 @@ def make_contract(session, client, total="1000.00", remaining="1000.00"):
     session.add(contract)
     session.commit()
     return contract
+
+
+def make_event(session, contract, support=None, start=None, end=None, attendees=75):
+    event = Event(
+        name="John Ouick Wedding",
+        contract=contract,
+        support_contact=support,
+        start_date=start or datetime(2023, 6, 4, 13, 0, tzinfo=timezone.utc),
+        end_date=end or datetime(2023, 6, 5, 2, 0, tzinfo=timezone.utc),
+        location="53 Rue du Château, 41120 Candé-sur-Beuvron, France",
+        attendees=attendees,
+    )
+    session.add(event)
+    session.commit()
+    return event

@@ -20,6 +20,8 @@ class Collaborator(Base):
 
     role = relationship("Role", back_populates="collaborators")
     clients = relationship("Client", back_populates="commercial_contact", passive_deletes="all")
+    # passive_deletes=True : la base applique elle-même le SET NULL sur events.support_contact_id.
+    supported_events = relationship("Event", back_populates="support_contact", passive_deletes=True)
 
     def __repr__(self) -> str:
         return f"<Collaborator {self.employee_number} {self.email}>"

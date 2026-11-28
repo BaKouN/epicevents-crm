@@ -28,6 +28,7 @@ class Contract(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
     client = relationship("Client", back_populates="contracts")
+    event = relationship("Event", back_populates="contract", uselist=False, passive_deletes="all")
 
     @property
     def commercial_contact(self):
