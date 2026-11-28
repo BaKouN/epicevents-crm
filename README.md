@@ -23,6 +23,21 @@ python -m scripts.init_db
 
 Crée les tables et les trois départements. Relançable sans risque.
 
+Schéma complet : [`docs/ERD.md`](docs/ERD.md).
+
+### Choix de conception
+
+1. **Départements dans leur propre table.** Ajouter un département ne demande aucune migration, et la base refuse un département qui n'existe pas.
+2. **Collaborateurs désactivés, pas supprimés** (`is_active`). Les clients, contrats et événements gardent leur collaborateur et l'historique reste consultable. En cas de demande d'effacement, on anonymise le nom et l'email au lieu de supprimer la ligne.
+3. **Chaque information stockée une seule fois (3e forme normale).** Le commercial d'un contrat est celui du client, le client d'un événement est celui du contrat. Réattribuer un client ne laisse aucun contrat pointer vers l'ancien commercial.
+4. **Montants en `Numeric(10, 2)`, lus en `Decimal`.** Calcul exact au centime, là où un `float` donne `0.1 + 0.2 = 0.30000000000000004`.
+5. **Un seul événement par contrat** (`contract_id` unique) : la base bloque les doublons.
+6. **Suppressions maîtrisées.**
+   - `ON DELETE RESTRICT` : impossible de supprimer un département, un commercial, un client ou un contrat encore utilisé.
+   - `ON DELETE SET NULL` sur le support d'un événement : l'événement reste et redevient « à attribuer ».
+   - `passive_deletes` côté SQLAlchemy : c'est la base qui applique ces règles, l'ORM ne vide pas les clés étrangères avant le `DELETE`.
+7. **Règles métier aussi garanties par la base (`CHECK`).** Montants positifs, reste à payer inférieur ou égal au total, fin d’événement après le début, nombre de participants jamais négatif. Même un bug de l'application ne peut pas enregistrer ces valeurs.
+
 ## Tests et qualité
 
 ```bash
