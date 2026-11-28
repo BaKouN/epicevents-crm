@@ -15,6 +15,14 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
+## Base de données
+
+```bash
+python -m scripts.init_db
+```
+
+Crée les tables et les trois départements. Relançable sans risque.
+
 ## Tests et qualité
 
 ```bash

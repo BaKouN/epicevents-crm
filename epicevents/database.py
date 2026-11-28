@@ -27,3 +27,10 @@ def create_db_engine(database_url: str) -> Engine:
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:
     """Fabrique de sessions : une session = une unité de travail transactionnelle."""
     return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+
+def init_db(engine: Engine) -> None:
+    """Crée les tables manquantes (idempotent : ne touche pas aux tables existantes)."""
+    from epicevents import models  # noqa: F401  (enregistre les modèles dans Base.metadata)
+
+    Base.metadata.create_all(bind=engine)
