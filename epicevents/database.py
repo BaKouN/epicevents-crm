@@ -1,5 +1,7 @@
 """Connexion SQLAlchemy : moteur et sessions."""
 
+from datetime import datetime, timezone
+
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -7,6 +9,11 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 class Base(DeclarativeBase):
     """Classe mère de tous les modèles : SQLAlchemy y enregistre chaque table."""
+
+
+def utcnow() -> datetime:
+    """Horodatage en UTC, partagé par les colonnes de date des modèles."""
+    return datetime.now(timezone.utc)
 
 
 def create_db_engine(database_url: str) -> Engine:

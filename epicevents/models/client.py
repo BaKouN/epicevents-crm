@@ -1,15 +1,11 @@
 """Client : contact d'une entreprise, suivi par un commercial."""
 
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from epicevents.database import Base
-
-
-def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+from epicevents.database import Base, utcnow
 
 
 class Client(Base):
@@ -31,6 +27,7 @@ class Client(Base):
     )
 
     commercial_contact = relationship("Collaborator", back_populates="clients")
+    contracts = relationship("Contract", back_populates="client", passive_deletes="all")
 
     def __repr__(self) -> str:
         return f"<Client {self.id} {self.company_name}>"

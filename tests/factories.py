@@ -1,8 +1,10 @@
 """Fabriques de données de test partagées entre les fichiers de tests."""
 
+from decimal import Decimal
+
 from sqlalchemy import select
 
-from epicevents.models import Client, Collaborator, Role, RoleName
+from epicevents.models import Client, Collaborator, Contract, Role, RoleName
 
 
 def make_collaborator(session, role_name=RoleName.COMMERCIAL, email="bill@epicevents.io", number="EMP-001"):
@@ -30,3 +32,10 @@ def make_client(session, commercial, email="kevin@startup.io"):
     session.add(client)
     session.commit()
     return client
+
+
+def make_contract(session, client, total="1000.00", remaining="1000.00"):
+    contract = Contract(client=client, total_amount=Decimal(total), remaining_amount=Decimal(remaining))
+    session.add(contract)
+    session.commit()
+    return contract
