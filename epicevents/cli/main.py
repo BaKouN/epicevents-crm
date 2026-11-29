@@ -1,23 +1,13 @@
-"""Commandes de session : login, whoami, logout."""
+"""Point d'entrée de la CLI et commandes de session : login, whoami, logout."""
 
 import click
 
 from epicevents.auth import token_store
-from epicevents.auth.authentication import AuthenticationError, authenticate, current_collaborator
-from epicevents.auth.tokens import TokenError, create_token
+from epicevents.auth.authentication import authenticate
+from epicevents.auth.tokens import create_token
+from epicevents.cli import common
+from epicevents.cli.collaborators import collaborators
 from epicevents.config import get_settings
-from epicevents.database import create_db_engine, create_session_factory
-
-
-def open_session():
-    """Ouvre une session sur la base configurée par DATABASE_URL."""
-    return create_session_factory(create_db_engine(get_settings().database_url))()
-
-
-def fail(message: str) -> None:
-    """Affiche l'erreur sur la sortie d'erreur et quitte avec le code 1."""
-    click.echo(f"[ERREUR] {message}", err=True)
-    raise SystemExit(1)
 
 
 @click.group()
@@ -25,32 +15,29 @@ def cli():
     """Epic Events CRM."""
 
 
+cli.add_command(collaborators)
+
+
 @cli.command()
 @click.option("--email", prompt="Email")
+@common.handle_errors
 def login(email):
     """Se connecter ; le mot de passe est demandé à une invite masquée."""
     password = click.prompt("Mot de passe", hide_input=True)
-    try:
-        with open_session() as session:
-            collaborator = authenticate(session, email, password)
-            token = create_token(collaborator.id, get_settings().jwt_secret)
-            greeting = f"[OK] Connecté : {collaborator.full_name} ({collaborator.role.name})."
-    except (AuthenticationError, TokenError) as error:
-        fail(str(error))
+    with common.open_session() as session:
+        collaborator = authenticate(session, email, password)
+        token = create_token(collaborator.id, get_settings().jwt_secret)
+        greeting = f"[OK] Connecté : {collaborator.full_name} ({collaborator.role.name})."
     token_store.save_token(token, token_store.DEFAULT_TOKEN_PATH)
     click.echo(greeting)
 
 
 @cli.command()
+@common.handle_errors
 def whoami():
     """Afficher le collaborateur connecté."""
-    token = token_store.load_token(token_store.DEFAULT_TOKEN_PATH)
-    try:
-        with open_session() as session:
-            collaborator = current_collaborator(session, token, get_settings().jwt_secret)
-            click.echo(f"{collaborator.full_name} <{collaborator.email}> : {collaborator.role.name}")
-    except (AuthenticationError, TokenError) as error:
-        fail(str(error))
+    with common.logged_in() as (_session, me):
+        click.echo(f"{me.full_name} <{me.email}> : {me.role.name}")
 
 
 @cli.command()

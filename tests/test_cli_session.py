@@ -5,7 +5,7 @@ from click.testing import CliRunner
 
 from epicevents.auth import token_store
 from epicevents.auth.passwords import hash_password
-from epicevents.cli import main
+from epicevents.cli import common, main
 from tests.factories import make_collaborator
 
 PASSWORD = "un-mot-de-passe-assez-long"
@@ -17,7 +17,7 @@ def cli_env(session, tmp_path, monkeypatch):
     collaborator = make_collaborator(session)
     collaborator.password_hash = hash_password(PASSWORD)
     session.commit()
-    monkeypatch.setattr(main, "open_session", lambda: session)
+    monkeypatch.setattr(common, "open_session", lambda: session)
     monkeypatch.setattr(token_store, "DEFAULT_TOKEN_PATH", tmp_path / ".epicevents" / "token")
     monkeypatch.setenv("EPIC_JWT_SECRET", "x" * 32)
     return tmp_path / ".epicevents" / "token"

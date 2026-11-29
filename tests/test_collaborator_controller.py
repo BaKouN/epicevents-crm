@@ -106,3 +106,21 @@ def test_anonymization_erases_personal_data_but_keeps_links(session, dawn, bill)
     assert bill.employee_number == f"ANON-{bill.id}"
     assert bill.role.name == RoleName.COMMERCIAL
     assert client.commercial_contact is bill  # le client garde un lien valide
+
+
+def test_deactivated_collaborator_can_be_reactivated_and_log_in_again(session, dawn, bill):
+    bill.password_hash = hash_password(PASSWORD)
+    controller.deactivate_collaborator(session, dawn, bill.id)
+
+    controller.reactivate_collaborator(session, dawn, bill.id)
+
+    assert authenticate(session, "bill@epicevents.io", PASSWORD) is bill
+
+
+def test_anonymized_collaborator_cannot_be_reactivated(session, dawn, bill):
+    controller.deactivate_collaborator(session, dawn, bill.id)
+    controller.anonymize_collaborator(session, dawn, bill.id)
+
+    with pytest.raises(ValidationError, match="anonymisé"):
+        controller.reactivate_collaborator(session, dawn, bill.id)
+    assert not bill.is_active

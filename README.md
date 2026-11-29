@@ -60,6 +60,19 @@ python epicevents.py logout    # supprime le jeton de la machine
 
 Le jeton JWT (valable 8 h) est gardé dans `~/.epicevents/token`, lisible par son seul propriétaire (0600). Il ne contient que l'identifiant du collaborateur : le département et le statut actif sont relus en base à chaque commande.
 
+## Collaborateurs (département gestion)
+
+```bash
+python epicevents.py collaborators list
+python epicevents.py collaborators create              # mot de passe à une invite masquée, confirmé
+python epicevents.py collaborators update <id> --role support
+python epicevents.py collaborators deactivate <id>     # départ : réversible, l'historique reste lisible
+python epicevents.py collaborators reactivate <id>     # annule une désactivation (pas une anonymisation)
+python epicevents.py collaborators anonymize <id>      # demande d'effacement : irréversible
+```
+
+`anonymize` ne s'applique qu'à un compte déjà désactivé et demande de retaper son numéro d'employé, comme la suppression d'un dépôt GitHub.
+
 ## Tests et qualité
 
 ```bash
