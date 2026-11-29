@@ -1,0 +1,16 @@
+# Politique de couverture : le seuil suit le risque.
+#   - tout le code produit : 80 % minimum (garde-fou contre la dérive) ;
+#   - cœur de sécurité (auth, contrôleurs, validation, Sentry) : 100 %, vérifié par `make check`.
+# Aucune exclusion aujourd'hui. Un futur script ponctuel (import de données...) pourra être
+# ajouté à `omit` ci-dessous, avec la raison écrite en commentaire.
+
+[run]
+source =
+    epicevents
+    scripts
+omit =
+
+[report]
+fail_under = 80
+show_missing = True
+skip_covered = True

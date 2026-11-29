@@ -120,5 +120,14 @@ pytest                    # toute la suite
 pytest tests/unit         # unitaires : une fonction seule, sans base (le plus rapide)
 pytest tests/integration  # intégration : modèles, contrôleurs et permissions sur une vraie base SQLite en mémoire
 pytest tests/functional   # fonctionnels : une commande CLI complète, comme un utilisateur
+pytest tests/e2e          # bout en bout : les vraies commandes dans de vrais processus
 flake8
+make check                # flake8, toute la suite avec couverture, puis le cœur de sécurité à 100 %
 ```
+
+### Couverture : le seuil suit le risque
+
+- **Cœur de sécurité à 100 %** : `auth/` (mots de passe, jetons, permissions), `controllers/` (règles du cahier des charges), `validators.py` et `monitoring.py`. Une ligne non testée ici peut être une faille ou une règle non vérifiée.
+- **Tout le code à 80 % minimum**, comme garde-fou (`.coveragerc`).
+- Les lignes non couvertes restantes sont des `__repr__` de débogage, des messages « rien à modifier » et les `main()` interactifs des scripts, exécutés par les tests de bout en bout (dans d'autres processus, donc non mesurés).
+- Un futur script ponctuel (import de données…) peut être exclu dans `.coveragerc`, avec la raison écrite à côté.
