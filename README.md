@@ -15,6 +15,12 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
+Dans `.env`, remplacer `EPIC_JWT_SECRET` par un secret généré (32 caractères minimum) :
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
 ## Base de données
 
 ```bash
@@ -43,6 +49,16 @@ Schéma complet : [`docs/ERD.md`](docs/ERD.md).
    - `ON DELETE SET NULL` sur le support d'un événement : l'événement reste et redevient « à attribuer ».
    - `passive_deletes` côté SQLAlchemy : c'est la base qui applique ces règles, l'ORM ne vide pas les clés étrangères avant le `DELETE`.
 7. **Règles métier aussi garanties par la base (`CHECK`).** Montants positifs, reste à payer inférieur ou égal au total, fin d’événement après le début, nombre de participants jamais négatif. Même un bug de l'application ne peut pas enregistrer ces valeurs.
+
+## Connexion
+
+```bash
+python epicevents.py login     # email puis mot de passe (invite masquée)
+python epicevents.py whoami    # collaborateur connecté et son département
+python epicevents.py logout    # supprime le jeton de la machine
+```
+
+Le jeton JWT (valable 8 h) est gardé dans `~/.epicevents/token`, lisible par son seul propriétaire (0600). Il ne contient que l'identifiant du collaborateur : le département et le statut actif sont relus en base à chaque commande.
 
 ## Tests et qualité
 
