@@ -36,7 +36,7 @@ def test_a_contract_has_only_one_event(session, contract):
     make_event(session, contract)
     with pytest.raises(IntegrityError) as error:
         make_event(session, contract)
-    assert "UNIQUE constraint" in str(error.value)
+    assert "unique" in str(error.value).lower()
 
 
 def test_end_must_be_after_start(session, contract):
@@ -70,4 +70,4 @@ def test_contract_with_an_event_cannot_be_deleted(session, contract):
     session.delete(contract)
     with pytest.raises(IntegrityError) as error:
         session.commit()
-    assert "FOREIGN KEY" in str(error.value)
+    assert "foreign key" in str(error.value).lower()  # SQLite et PostgreSQL

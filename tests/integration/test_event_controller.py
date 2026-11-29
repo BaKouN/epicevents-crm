@@ -55,7 +55,7 @@ def test_dates_are_stored_in_utc(session, bill, signed):
 
     stored = session.execute(text("SELECT start_date FROM events WHERE id = :id"), {"id": event.id}).scalar()
 
-    assert stored.startswith("2026-06-04 13:00")  # 15 h à Paris en juin = 13 h UTC
+    assert str(stored).startswith("2026-06-04 13:00")  # 15 h à Paris en juin = 13 h UTC
 
 
 def test_unsigned_contract_cannot_have_an_event(session, bill):

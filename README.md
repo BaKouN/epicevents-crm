@@ -37,6 +37,18 @@ Crée le premier compte du département gestion. Le mot de passe (15 caractères
 
 Schéma complet : [`docs/ERD.md`](docs/ERD.md).
 
+### Production : PostgreSQL
+
+SQLite suffit pour évaluer et développer : aucun serveur à installer. En production, la base passe sur PostgreSQL, qui apporte de vrais types `numeric` (montants exacts) et `timestamp with time zone`, et plusieurs utilisateurs simultanés. Seule `DATABASE_URL` change, aucune ligne de code :
+
+```bash
+docker compose up -d      # PostgreSQL 17, écoute seulement sur 127.0.0.1, mot de passe POSTGRES_PASSWORD (.env)
+# dans .env :
+# DATABASE_URL=postgresql+psycopg://epicevents:<POSTGRES_PASSWORD>@localhost:5432/epicevents
+python -m scripts.init_db
+make test-postgres        # toute la suite de tests sur PostgreSQL
+```
+
 ### Choix de conception
 
 1. **Départements dans leur propre table.** Ajouter un département ne demande aucune migration, et la base refuse un département qui n'existe pas.

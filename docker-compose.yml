@@ -1,0 +1,23 @@
+# PostgreSQL pour la production (et pour lancer les tests dessus). SQLite reste la base par défaut.
+#   docker compose up -d        puis, dans .env : DATABASE_URL=postgresql+psycopg://epicevents:<mot de passe>@localhost:5432/epicevents
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: epicevents
+      POSTGRES_USER: epicevents
+      # Aucun mot de passe par défaut : docker compose refuse de démarrer sans POSTGRES_PASSWORD dans .env.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans .env}
+    ports:
+      # Écoute seulement sur la machine locale, jamais sur le réseau.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U epicevents -d epicevents"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  pgdata:

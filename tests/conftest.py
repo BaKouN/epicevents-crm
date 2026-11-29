@@ -1,6 +1,14 @@
-"""Fixtures partagées : une base SQLite en mémoire, neuve pour chaque test."""
+"""Fixtures partagées : une base neuve pour chaque test.
+
+SQLite en mémoire par défaut. Avec TEST_DATABASE_URL (voir `make test-postgres`),
+la même suite tourne sur PostgreSQL : les tables sont recréées pour chaque test.
+"""
+
+import os
 
 import pytest
+
+from epicevents.database import Base
 
 from epicevents.database import create_db_engine, create_session_factory, init_db
 from scripts.init_db import seed_roles
@@ -8,12 +16,14 @@ from scripts.init_db import seed_roles
 
 @pytest.fixture()
 def session():
-    engine = create_db_engine("sqlite:///:memory:")
+    engine = create_db_engine(os.getenv("TEST_DATABASE_URL", "sqlite:///:memory:"))
+    Base.metadata.drop_all(bind=engine)  # sans effet en mémoire ; repart de zéro sur PostgreSQL
     init_db(engine)
     db_session = create_session_factory(engine)()
     seed_roles(db_session)
     yield db_session
     db_session.close()
+    Base.metadata.drop_all(bind=engine)
     engine.dispose()
 
 

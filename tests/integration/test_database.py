@@ -1,5 +1,8 @@
 """Tests de la connexion à la base."""
 
+import os
+
+import pytest
 from sqlalchemy import text
 
 from epicevents.database import create_db_engine, create_session_factory
@@ -12,6 +15,7 @@ def test_session_can_query_the_database():
     engine.dispose()  # ferme la connexion gardée par le pool
 
 
+@pytest.mark.skipif(bool(os.getenv("TEST_DATABASE_URL")), reason="PRAGMA propre à SQLite")
 def test_sqlite_foreign_keys_are_enforced():
     engine = create_db_engine("sqlite:///:memory:")
     with engine.connect() as connection:

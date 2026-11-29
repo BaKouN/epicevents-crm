@@ -44,7 +44,7 @@ def test_invalid_amounts_are_refused_by_the_database(session, total, remaining):
     client = make_client(session, make_collaborator(session))
     with pytest.raises(IntegrityError) as error:
         make_contract(session, client, total=total, remaining=remaining)
-    assert "CHECK constraint" in str(error.value)
+    assert "check constraint" in str(error.value).lower()
 
 
 def test_client_with_contracts_cannot_be_deleted(session):
@@ -54,4 +54,4 @@ def test_client_with_contracts_cannot_be_deleted(session):
     session.delete(client)
     with pytest.raises(IntegrityError) as error:
         session.commit()
-    assert "FOREIGN KEY" in str(error.value)
+    assert "foreign key" in str(error.value).lower()  # SQLite et PostgreSQL
