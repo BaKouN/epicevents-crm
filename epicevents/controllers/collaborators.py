@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 
 from epicevents.auth.passwords import hash_password, validate_password
 from epicevents.auth.permissions import Action, require
+from epicevents.controllers.errors import NotFound
 from epicevents.models import Collaborator
 from epicevents.repositories import collaborators as collaborator_repo
 from epicevents.repositories import roles as role_repo
@@ -17,10 +18,6 @@ from epicevents.validators import ValidationError, clean_email, clean_text
 
 ANONYMIZED_NAME = "Collaborateur anonymisé"
 ANONYMIZED_DOMAIN = "@epicevents.invalid"
-
-
-class NotFound(LookupError):
-    """Aucun collaborateur avec cet identifiant."""
 
 
 def _role(session, role_name: str):

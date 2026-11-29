@@ -10,7 +10,7 @@ from epicevents.auth.authentication import AuthenticationError, current_collabor
 from epicevents.auth.permissions import PermissionDenied
 from epicevents.auth.tokens import TokenError
 from epicevents.config import get_settings
-from epicevents.controllers.collaborators import NotFound
+from epicevents.controllers.errors import NotFound
 from epicevents.database import create_db_engine, create_session_factory
 from epicevents.validators import ValidationError
 

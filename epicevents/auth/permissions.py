@@ -19,6 +19,7 @@ class Action(StrEnum):
     CLIENT_READ = "client:read"
     CLIENT_CREATE = "client:create"
     CLIENT_UPDATE = "client:update"
+    CLIENT_REASSIGN = "client:reassign"
     CONTRACT_READ = "contract:read"
     CONTRACT_CREATE = "contract:create"
     CONTRACT_UPDATE = "contract:update"
@@ -38,6 +39,7 @@ ROLE_PERMISSIONS: dict[str, set[Action]] = {
         Action.COLLABORATOR_UPDATE,
         Action.COLLABORATOR_DEACTIVATE,
         Action.COLLABORATOR_ANONYMIZE,
+        Action.CLIENT_REASSIGN,
         Action.CONTRACT_CREATE,
         Action.CONTRACT_UPDATE,
         Action.EVENT_ASSIGN_SUPPORT,

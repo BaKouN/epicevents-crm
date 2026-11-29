@@ -2,6 +2,9 @@
 
 import re
 
+# Chiffres, espaces, +, tirets, points et parenthèses : +678 123 456 78, (01) 23-45-67-89...
+PHONE_PATTERN = re.compile(r"^\+?[0-9 ().-]{6,32}$")
+
 # Volontairement simple : un @, un domaine avec un point, aucun espace. L'email réel se vérifie en l'utilisant.
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -30,3 +33,10 @@ def clean_text(value: str, field: str, max_length: int) -> str:
     if len(value) > max_length:
         raise ValidationError(f"{field} : {max_length} caractères maximum.")
     return value
+
+
+def clean_phone(phone: str) -> str:
+    phone = phone.strip()
+    if not PHONE_PATTERN.match(phone) or sum(char.isdigit() for char in phone) < 6:
+        raise ValidationError(f"Téléphone invalide : {phone!r}.")
+    return phone

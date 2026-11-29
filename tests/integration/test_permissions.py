@@ -29,7 +29,7 @@ def test_everyone_reads_clients_contracts_and_events(team, role, action):
 ])
 @pytest.mark.parametrize("action", [
     Action.COLLABORATOR_LIST, Action.COLLABORATOR_CREATE, Action.COLLABORATOR_UPDATE,
-    Action.COLLABORATOR_DEACTIVATE, Action.COLLABORATOR_ANONYMIZE, Action.CONTRACT_CREATE,
+    Action.COLLABORATOR_DEACTIVATE, Action.COLLABORATOR_ANONYMIZE, Action.CLIENT_REASSIGN, Action.CONTRACT_CREATE,
     Action.EVENT_ASSIGN_SUPPORT,
 ])
 def test_only_gestion_manages_collaborators_contracts_and_support(team, role, allowed, action):

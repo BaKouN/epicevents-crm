@@ -6,7 +6,8 @@ from epicevents.auth.authentication import AuthenticationError, authenticate
 from epicevents.auth.passwords import hash_password
 from epicevents.auth.permissions import PermissionDenied
 from epicevents.controllers import collaborators as controller
-from epicevents.controllers.collaborators import ANONYMIZED_NAME, NotFound
+from epicevents.controllers.collaborators import ANONYMIZED_NAME
+from epicevents.controllers.errors import NotFound
 from epicevents.models import RoleName
 from epicevents.validators import ValidationError
 from tests.factories import make_client, make_collaborator

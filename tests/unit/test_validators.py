@@ -2,7 +2,7 @@
 
 import pytest
 
-from epicevents.validators import ValidationError, clean_email, clean_text
+from epicevents.validators import ValidationError, clean_email, clean_phone, clean_text
 
 
 def test_email_is_lowercased_and_trimmed():
@@ -24,3 +24,14 @@ def test_text_is_trimmed_and_required():
 def test_text_longer_than_the_column_is_refused():
     with pytest.raises(ValidationError, match="10 caractères maximum"):
         clean_text("x" * 11, "Le nom", 10)
+
+
+@pytest.mark.parametrize("phone", ["+678 123 456 78", "+1 234 567 8901", "(01) 23-45-67-89", "0612345678"])
+def test_usual_phone_formats_are_accepted(phone):
+    assert clean_phone(f"  {phone} ") == phone
+
+
+@pytest.mark.parametrize("phone", ["", "12345", "06 12 ab 34 56", "+33 6 12; DROP TABLE clients", "+ - ( ) . . ."])
+def test_invalid_phone_is_refused(phone):
+    with pytest.raises(ValidationError):
+        clean_phone(phone)
