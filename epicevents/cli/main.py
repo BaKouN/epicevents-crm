@@ -8,6 +8,7 @@ from epicevents.auth.tokens import create_token
 from epicevents.cli import common
 from epicevents.cli.clients import clients
 from epicevents.cli.contracts import contracts
+from epicevents.cli.events import events
 from epicevents.cli.collaborators import collaborators
 from epicevents.config import get_settings
 
@@ -20,6 +21,7 @@ def cli():
 cli.add_command(collaborators)
 cli.add_command(clients)
 cli.add_command(contracts)
+cli.add_command(events)
 
 
 @cli.command()

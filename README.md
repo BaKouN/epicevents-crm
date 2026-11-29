@@ -91,6 +91,17 @@ python epicevents.py contracts update <id> --remaining 500            # gestion,
 python epicevents.py contracts sign <id>                              # définitif : jamais annulé
 ```
 
+## Événements
+
+```bash
+python epicevents.py events list [--mine] [--unassigned]   # support : les miens ; gestion : sans support
+python epicevents.py events create --contract-id 1         # commercial du client, contrat signé
+python epicevents.py events assign <id> <support_id>       # gestion
+python epicevents.py events update <id> --attendees 80     # support attribué
+```
+
+Les dates se saisissent et s'affichent dans le fuseau `EPIC_TIMEZONE` (Europe/Paris par défaut) et sont stockées en UTC.
+
 ## Tests et qualité
 
 ```bash
