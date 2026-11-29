@@ -67,3 +67,11 @@ def test_wrong_password_and_missing_database_give_clean_errors(env):
     wrong = run(env, "epicevents.py", "login", "--email", "dawn@epicevents.io", stdin="mauvais-mot-de-passe\n")
     assert wrong.returncode == 1
     assert "Email ou mot de passe incorrect" in wrong.stderr
+
+
+def test_init_db_never_prints_the_database_password(env):
+    env["DATABASE_URL"] = "postgresql+psycopg://epicevents:mot-de-passe-secret@localhost:1/epicevents"
+
+    result = run(env, "-m", "scripts.init_db")
+
+    assert "mot-de-passe-secret" not in result.stdout + result.stderr

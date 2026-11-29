@@ -3,6 +3,8 @@
 Usage : python -m scripts.init_db
 """
 
+from sqlalchemy.engine import make_url
+
 from epicevents.config import get_settings
 from epicevents.database import create_db_engine, create_session_factory, init_db
 from epicevents.models import Role, RoleName
@@ -30,7 +32,8 @@ def main() -> None:
     init_db(engine)
     with create_session_factory(engine)() as session:
         seed_roles(session)
-    print(f"[OK] Base prête : {settings.database_url}")
+    # Jamais le mot de passe de la base à l'écran (historique du terminal, logs de CI).
+    print(f"[OK] Base prête : {make_url(settings.database_url).render_as_string(hide_password=True)}")
 
 
 if __name__ == "__main__":
