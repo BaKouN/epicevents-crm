@@ -100,5 +100,13 @@ def test_every_department_is_listed():
 
 def test_require_raises_when_refused(team):
     require(team[GESTION], Action.COLLABORATOR_CREATE)
-    with pytest.raises(PermissionDenied):
+    with pytest.raises(PermissionDenied, match="votre département"):
         require(team[SUPPORT], Action.COLLABORATOR_CREATE)
+
+
+def test_require_explains_when_the_target_is_not_yours(session, team):
+    other = make_collaborator(session, COMMERCIAL, email="other@epicevents.io", number="EMP-004")
+    theirs = make_client(session, other)
+
+    with pytest.raises(PermissionDenied, match="pas responsable"):
+        require(team[COMMERCIAL], Action.CLIENT_UPDATE, theirs)

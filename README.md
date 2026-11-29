@@ -73,6 +73,15 @@ python epicevents.py collaborators anonymize <id>      # demande d'effacement : 
 
 `anonymize` ne s'applique qu'à un compte déjà désactivé et demande de retaper son numéro d'employé, comme la suppression d'un dépôt GitHub.
 
+## Clients
+
+```bash
+python epicevents.py clients list [--mine]             # tous les clients, ou seulement les miens
+python epicevents.py clients create                    # commerciaux : le client leur est associé
+python epicevents.py clients update <id> --phone "+33 6 00 00 00 00"   # seulement ses propres clients
+python epicevents.py clients reassign <id> <commercial_id>             # gestion : confier à un autre commercial actif
+```
+
 ## Tests et qualité
 
 ```bash

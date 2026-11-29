@@ -84,5 +84,9 @@ def can(collaborator, action: Action, target=None) -> bool:
 
 def require(collaborator, action: Action, target=None) -> None:
     """Lève PermissionDenied si l'action n'est pas autorisée."""
-    if not can(collaborator, action, target):
-        raise PermissionDenied("Action non autorisée pour votre département.")
+    if can(collaborator, action, target):
+        return
+    if collaborator.is_active and action in ROLE_PERMISSIONS.get(collaborator.role.name, set()):
+        # Le département a ce droit, mais pas sur cette cible : ce n'est pas la sienne.
+        raise PermissionDenied("Action non autorisée : vous n'êtes pas responsable de cet élément.")
+    raise PermissionDenied("Action non autorisée pour votre département.")

@@ -6,6 +6,7 @@ from epicevents.auth import token_store
 from epicevents.auth.authentication import authenticate
 from epicevents.auth.tokens import create_token
 from epicevents.cli import common
+from epicevents.cli.clients import clients
 from epicevents.cli.collaborators import collaborators
 from epicevents.config import get_settings
 
@@ -16,6 +17,7 @@ def cli():
 
 
 cli.add_command(collaborators)
+cli.add_command(clients)
 
 
 @cli.command()
