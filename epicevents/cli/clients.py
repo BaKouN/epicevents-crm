@@ -3,13 +3,8 @@
 import click
 
 from epicevents.cli.common import fail, handle_errors, logged_in
+from epicevents.views import tables as views
 from epicevents.controllers import clients as controller
-
-
-def describe(client) -> str:
-    return (f"#{client.id}  {client.full_name}  <{client.email}>  {client.phone}  {client.company_name}  "
-            f"commercial : {client.commercial_contact.full_name}  "
-            f"créé le {client.created_at:%d/%m/%Y}, mis à jour le {client.updated_at:%d/%m/%Y}")
 
 
 @click.group()
@@ -23,8 +18,7 @@ def clients():
 def list_command(mine):
     """Lister les clients (lecture ouverte à tous)."""
     with logged_in() as (session, me):
-        for client in controller.list_clients(session, me, mine=mine):
-            click.echo(describe(client))
+        views.show(views.clients_table(controller.list_clients(session, me, mine=mine)))
 
 
 @clients.command()
@@ -37,7 +31,8 @@ def create(full_name, email, phone, company_name):
     """Créer un client (commerciaux) ; il vous est automatiquement associé."""
     with logged_in() as (session, me):
         client = controller.create_client(session, me, full_name, email, phone, company_name)
-        click.echo(f"[OK] Créé : {describe(client)}")
+        views.success("Créé.")
+        views.show(views.clients_table([client]))
 
 
 @clients.command()
@@ -53,7 +48,8 @@ def update(client_id, full_name, email, phone, company_name):
         fail("Rien à modifier : précisez --full-name, --email, --phone ou --company-name.")
     with logged_in() as (session, me):
         client = controller.update_client(session, me, client_id, full_name, email, phone, company_name)
-        click.echo(f"[OK] Modifié : {describe(client)}")
+        views.success("Modifié.")
+        views.show(views.clients_table([client]))
 
 
 @clients.command()
@@ -64,4 +60,5 @@ def reassign(client_id, commercial_id):
     """Confier un client à un autre commercial (gestion)."""
     with logged_in() as (session, me):
         client = controller.reassign_client(session, me, client_id, commercial_id)
-        click.echo(f"[OK] Réattribué : {describe(client)}")
+        views.success("Réattribué.")
+        views.show(views.clients_table([client]))

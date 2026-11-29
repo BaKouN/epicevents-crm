@@ -28,7 +28,7 @@ def test_commercial_creates_a_client_assigned_to_them(session, as_user, bill):
                  "--phone", "+678 123 456 78", "--company-name", "Cool Startup LLC")
 
     assert result.exit_code == 0, result.output
-    assert "commercial : Bill Boquet" in result.output
+    assert "Kevin Casey" in result.output and "Bill Boquet" in result.output
 
 
 def test_support_cannot_create_a_client(session, as_user):
@@ -45,7 +45,8 @@ def test_list_shows_everyone_and_mine_filters(session, as_user, bill, jane):
     make_client(session, jane, email="lou@bouzin.grd")
     as_user(bill)
 
-    assert run("list").output.count("#") == 2
+    everyone = run("list").output
+    assert "kevin@startup.io" in everyone and "lou@bouzin.grd" in everyone
     mine = run("list", "--mine").output
     assert "kevin@startup.io" in mine and "lou@bouzin.grd" not in mine
 
@@ -69,3 +70,11 @@ def test_gestion_reassigns_a_client(session, as_user, bill, jane):
 
     assert result.exit_code == 0, result.output
     assert session.get(Client, client.id).commercial_contact_id == jane.id
+
+
+def test_markup_typed_by_a_user_is_displayed_as_is(session, as_user, bill):
+    as_user(bill)
+    result = run("create", "--full-name", "[bold red]Evil", "--email", "[red]x",
+                 "--phone", "+33 6 00 00 00 00", "--company-name", "X")
+
+    assert "[red]x" in result.output  # le message d'erreur reprend la saisie telle quelle

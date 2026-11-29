@@ -31,8 +31,8 @@ def test_gestion_creates_a_contract_with_a_french_decimal(session, as_user, dawn
     result = run("create", "--client-id", str(client.id), "--total", "1500,50")
 
     assert result.exit_code == 0, result.output
-    assert "total : 1500.50 €  reste : 1500.50 €  non signé" in result.output
-    assert "commercial : Bill Boquet" in result.output
+    assert result.output.count("1500.50") == 2  # total et reste
+    assert "non signé" in result.output and "Bill Boquet" in result.output
 
 
 def test_filters_combine(session, as_user, bill):
@@ -41,7 +41,8 @@ def test_filters_combine(session, as_user, bill):
     make_contract(session, client, total="200.00", remaining="50.00")
     as_user(bill)
 
-    assert run("list", "--mine", "--unpaid").output.count("#") == 1
+    output = run("list", "--mine", "--unpaid").output
+    assert "200.00" in output and "100.00" not in output
 
 
 def test_commercial_updates_what_remains_to_pay(session, as_user, bill):

@@ -42,28 +42,28 @@ def test_commercial_creates_an_event_shown_with_the_client_contact(session, as_u
                  "--location", "Candé-sur-Beuvron", "--attendees", "75")
 
     assert result.exit_code == 0, result.output
-    assert "client : Kevin Casey  <kevin@startup.io>  +678 123 456 78" in result.output
-    assert "du 04/06/2026 15:00 au 05/06/2026 02:00  (Europe/Paris)" in result.output
-    assert "support : à attribuer" in result.output
+    for expected in ("Kevin Casey", "kevin@startup.io", "+678 123 456 78",  # contact client exigé par le cahier
+                     "04/06/2026 15:00", "05/06/2026 02:00", "Europe/Paris", "à attribuer"):
+        assert expected in result.output
 
 
 def test_gestion_lists_unassigned_then_assigns_a_support(session, as_user, kate, signed):
     event = make_event(session, signed)
     as_user(make_collaborator(session, RoleName.GESTION, email="dawn@epicevents.io", number="EMP-001"))
 
-    assert f"#{event.id}" in run("list", "--unassigned").output
+    assert "John Ouick Wedding" in run("list", "--unassigned").output
 
     result = run("assign", str(event.id), str(kate.id))
     assert result.exit_code == 0, result.output
     assert session.get(Event, event.id).support_contact_id == kate.id
-    assert run("list", "--unassigned").output == ""
+    assert "Aucun résultat" in run("list", "--unassigned").output
 
 
 def test_support_sees_and_updates_their_events(session, as_user, kate, signed):
     event = make_event(session, signed, support=kate)
     as_user(kate)
 
-    assert f"#{event.id}" in run("list", "--mine").output
+    assert "John Ouick Wedding" in run("list", "--mine").output
 
     result = run("update", str(event.id), "--attendees", "80", "--notes", "DJ à prévoir")
     assert result.exit_code == 0, result.output

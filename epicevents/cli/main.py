@@ -11,6 +11,7 @@ from epicevents.cli.contracts import contracts
 from epicevents.cli.events import events
 from epicevents.cli.collaborators import collaborators
 from epicevents.config import get_settings
+from epicevents.views import tables as views
 
 
 @click.group()
@@ -33,9 +34,9 @@ def login(email):
     with common.open_session() as session:
         collaborator = authenticate(session, email, password)
         token = create_token(collaborator.id, get_settings().jwt_secret)
-        greeting = f"[OK] Connecté : {collaborator.full_name} ({collaborator.role.name})."
+        greeting = f"Connecté : {collaborator.full_name} ({collaborator.role.name})."
     token_store.save_token(token, token_store.DEFAULT_TOKEN_PATH)
-    click.echo(greeting)
+    views.success(greeting)
 
 
 @cli.command()
@@ -43,11 +44,11 @@ def login(email):
 def whoami():
     """Afficher le collaborateur connecté."""
     with common.logged_in() as (_session, me):
-        click.echo(f"{me.full_name} <{me.email}> : {me.role.name}")
+        views.show(views.collaborators_table([me]))
 
 
 @cli.command()
 def logout():
     """Se déconnecter : supprime le jeton de la machine."""
     token_store.delete_token(token_store.DEFAULT_TOKEN_PATH)
-    click.echo("[OK] Déconnecté.")
+    views.success("Déconnecté.")

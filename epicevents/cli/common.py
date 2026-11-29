@@ -3,8 +3,6 @@
 from contextlib import contextmanager
 from functools import wraps
 
-import click
-
 from epicevents.auth import token_store
 from epicevents.auth.authentication import AuthenticationError, current_collaborator
 from epicevents.auth.permissions import PermissionDenied
@@ -13,6 +11,7 @@ from epicevents.config import get_settings
 from epicevents.controllers.errors import NotFound
 from epicevents.database import create_db_engine, create_session_factory
 from epicevents.validators import ValidationError
+from epicevents.views import tables as views
 
 # Erreurs attendues : un message clair, pas de trace Python.
 EXPECTED_ERRORS = (AuthenticationError, TokenError, PermissionDenied, NotFound, ValidationError)
@@ -25,7 +24,7 @@ def open_session():
 
 def fail(message: str) -> None:
     """Affiche l'erreur sur la sortie d'erreur et quitte avec le code 1."""
-    click.echo(f"[ERREUR] {message}", err=True)
+    views.error(message)
     raise SystemExit(1)
 
 

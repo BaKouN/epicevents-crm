@@ -9,6 +9,12 @@ from epicevents.cli import common
 SECRET = "x" * 32
 
 
+@pytest.fixture(autouse=True)
+def wide_terminal(monkeypatch):
+    """Rich lit COLUMNS : un terminal large évite que les tableaux coupent les valeurs testées."""
+    monkeypatch.setenv("COLUMNS", "250")
+
+
 @pytest.fixture()
 def as_user(session, tmp_path, monkeypatch):
     """Renvoie une fonction qui connecte un collaborateur, comme après un login."""
