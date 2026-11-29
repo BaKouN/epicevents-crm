@@ -14,7 +14,9 @@ def get_by_email(session, email: str) -> Collaborator | None:
 
 
 def list_all(session) -> list[Collaborator]:
-    return list(session.scalars(select(Collaborator).order_by(Collaborator.employee_number)))
+    """Les comptes actifs d'abord, puis par numéro d'ordre (#)."""
+    query = select(Collaborator).order_by(Collaborator.is_active.desc(), Collaborator.id)
+    return list(session.scalars(query))
 
 
 def add(session, collaborator: Collaborator) -> Collaborator:

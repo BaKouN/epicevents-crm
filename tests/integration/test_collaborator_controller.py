@@ -125,3 +125,10 @@ def test_anonymized_collaborator_cannot_be_reactivated(session, dawn, bill):
     with pytest.raises(ValidationError, match="anonymisé"):
         controller.reactivate_collaborator(session, dawn, bill.id)
     assert not bill.is_active
+
+
+def test_list_shows_active_accounts_first_then_by_id(session, dawn, bill):
+    kate = create_kate(session, dawn)
+    controller.deactivate_collaborator(session, dawn, bill.id)
+
+    assert controller.list_collaborators(session, dawn) == [dawn, kate, bill]
