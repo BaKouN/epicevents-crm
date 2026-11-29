@@ -20,6 +20,7 @@ class Settings:
     database_url: str
     environment: str
     jwt_secret: str
+    timezone: str
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -30,6 +31,8 @@ class Settings:
             environment=os.getenv("EPIC_ENV", "development"),
             # Vide par défaut : le module des jetons refuse de signer sans vrai secret.
             jwt_secret=os.getenv("EPIC_JWT_SECRET", ""),
+            # Fuseau dans lequel l'équipe saisit et lit les dates ; tout est stocké en UTC.
+            timezone=os.getenv("EPIC_TIMEZONE", "Europe/Paris"),
         )
 
 

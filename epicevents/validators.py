@@ -1,7 +1,11 @@
 """Validation et normalisation des saisies, avant toute écriture en base."""
 
 import re
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+DATETIME_FORMAT = "%Y-%m-%d %H:%M"
 
 # Numeric(10, 2) en base : au plus 8 chiffres avant la virgule.
 MAX_AMOUNT = Decimal("99999999.99")
@@ -61,3 +65,36 @@ def clean_amount(value, field: str) -> Decimal:
     if amount > MAX_AMOUNT:
         raise ValidationError(f"{field} : {MAX_AMOUNT} € maximum.")
     return amount.quantize(Decimal("0.01"))
+
+
+def _zone(name: str) -> ZoneInfo:
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise ValidationError(f"Fuseau horaire inconnu : {name!r} (EPIC_TIMEZONE).")
+
+
+def clean_datetime(value: str, field: str, tz_name: str) -> datetime:
+    """Date saisie en heure locale (AAAA-MM-JJ HH:MM), convertie en UTC pour la base."""
+    try:
+        local = datetime.strptime(value.strip(), DATETIME_FORMAT)
+    except ValueError:
+        raise ValidationError(f"{field} : format attendu AAAA-MM-JJ HH:MM, reçu {value!r}.")
+    return local.replace(tzinfo=_zone(tz_name)).astimezone(timezone.utc)
+
+
+def to_local(moment: datetime, tz_name: str) -> datetime:
+    """Date lue en base (UTC, sans fuseau sous SQLite) affichée dans le fuseau de l'équipe."""
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(_zone(tz_name))
+
+
+def clean_attendees(value) -> int:
+    try:
+        attendees = int(str(value).strip())
+    except ValueError:
+        raise ValidationError(f"Le nombre de participants doit être un entier : {value!r}.")
+    if attendees < 0:
+        raise ValidationError("Le nombre de participants ne peut pas être négatif.")
+    return attendees

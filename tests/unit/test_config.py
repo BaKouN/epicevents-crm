@@ -21,12 +21,14 @@ def test_settings_have_safe_defaults(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.delenv("EPIC_ENV", raising=False)
     monkeypatch.delenv("EPIC_JWT_SECRET", raising=False)
+    monkeypatch.delenv("EPIC_TIMEZONE", raising=False)
 
     settings = get_settings()
 
     assert settings.database_url.startswith("sqlite:///")
     assert settings.environment == "development"
     assert settings.jwt_secret == ""  # aucun secret par défaut dans le code
+    assert settings.timezone == "Europe/Paris"
 
 
 def test_settings_are_immutable():
