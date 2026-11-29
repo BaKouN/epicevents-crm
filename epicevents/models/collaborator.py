@@ -15,7 +15,7 @@ class Collaborator(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id", ondelete="RESTRICT"), nullable=False)
-    # On désactive au lieu de supprimer : les clients, contrats et événements gardent leur collaborateur.
+    # Un collaborateur est désactivé, jamais supprimé : ses clients, contrats et événements le gardent.
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     role = relationship("Role", back_populates="collaborators")

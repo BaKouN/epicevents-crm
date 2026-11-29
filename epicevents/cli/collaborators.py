@@ -88,10 +88,10 @@ def anonymize(collaborator_id):
     """Anonymiser un collaborateur désactivé (demande d'effacement, IRRÉVERSIBLE)."""
     with logged_in() as (session, me):
         target = controller.get_collaborator(session, me, collaborator_id)
-        controller.check_can_be_anonymized(target)  # refus avant de faire retaper quoi que ce soit
+        controller.check_can_be_anonymized(target)
         views.show(views.collaborators_table([target]))
         click.echo("Action irréversible : nom, email et numéro d'employé seront effacés.")
-        # Comme la suppression d'un dépôt GitHub : on retape l'identifiant pour prouver qu'on a lu.
+        # Action irréversible : confirmation en retapant le numéro d'employé.
         if click.prompt("Retapez le numéro d'employé pour confirmer") != target.employee_number:
             fail("Numéro différent : rien n'a été modifié.")
         controller.anonymize_collaborator(session, me, collaborator_id)

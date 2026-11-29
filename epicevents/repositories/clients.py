@@ -10,7 +10,6 @@ def get(session, client_id: int) -> Client | None:
 
 
 def list_all(session, commercial_id: int | None = None) -> list[Client]:
-    """Tous les clients, ou seulement ceux d'un commercial."""
     query = select(Client).order_by(Client.company_name, Client.full_name)
     if commercial_id is not None:
         query = query.where(Client.commercial_contact_id == commercial_id)

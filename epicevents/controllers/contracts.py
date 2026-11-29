@@ -37,7 +37,7 @@ def get_contract(session, me, contract_id: int) -> Contract:
 
 
 def create_contract(session, me, client_id, total_amount, remaining_amount=None) -> Contract:
-    """Crée un contrat non signé ; sans reste à payer précisé, rien n'est encore payé."""
+    """Sans reste à payer précisé, rien n'est encore payé."""
     require(me, Action.CONTRACT_CREATE)
     client = client_repo.get(session, client_id)
     if client is None:
@@ -64,7 +64,6 @@ def update_contract(session, me, contract_id, total_amount=None, remaining_amoun
 
 
 def check_can_sign(me, contract) -> None:
-    """Droit de modifier ce contrat, et contrat pas encore signé."""
     require(me, Action.CONTRACT_UPDATE, contract)
     if contract.is_signed:
         raise ValidationError(f"Le contrat n°{contract.id} est déjà signé.")

@@ -40,7 +40,7 @@ def test_token_signed_with_another_secret_is_refused():
 
 def test_tampered_token_is_refused():
     header, _payload, signature = create_token(42, SECRET).split(".")
-    forged_payload = create_token(1, SECRET).split(".")[1]  # on tente de devenir le collaborateur 1
+    forged_payload = create_token(1, SECRET).split(".")[1]  # payload du collaborateur 1
     with pytest.raises(TokenError, match="invalide"):
         decode_token(f"{header}.{forged_payload}.{signature}", SECRET)
 

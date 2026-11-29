@@ -8,11 +8,11 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 
 class Base(DeclarativeBase):
-    """Classe mère de tous les modèles : SQLAlchemy y enregistre chaque table."""
+    """Base déclarative des modèles."""
 
 
 def utcnow() -> datetime:
-    """Horodatage en UTC, partagé par les colonnes de date des modèles."""
+    """Horodatage UTC des colonnes de date."""
     return datetime.now(timezone.utc)
 
 
@@ -21,7 +21,7 @@ def create_db_engine(database_url: str) -> Engine:
     engine = create_engine(database_url)
 
     if database_url.startswith("sqlite"):
-        # SQLite ignore les clés étrangères tant qu'on ne les active pas sur chaque connexion.
+        # SQLite n'applique les clés étrangères que si on les active sur chaque connexion.
         @event.listens_for(engine, "connect")
         def _enable_foreign_keys(dbapi_connection, _record):
             cursor = dbapi_connection.cursor()
@@ -32,12 +32,12 @@ def create_db_engine(database_url: str) -> Engine:
 
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:
-    """Fabrique de sessions : une session = une unité de travail transactionnelle."""
+    """Fabrique de sessions."""
     return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
 def init_db(engine: Engine) -> None:
     """Crée les tables manquantes (idempotent : ne touche pas aux tables existantes)."""
-    from epicevents import models  # noqa: F401  (enregistre les modèles dans Base.metadata)
+    from epicevents import models  # noqa: F401  (enregistre les tables)
 
     Base.metadata.create_all(bind=engine)

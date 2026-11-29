@@ -1,9 +1,6 @@
 """Tableaux Rich des collaborateurs, clients, contrats et événements.
 
-Sécurité : chaque donnée entre dans un tableau sous forme de Text, que Rich
-affiche tel quel. Un client nommé « [bold red]Evil » s'affiche avec ses
-crochets, jamais en rouge : le balisage n'existe que dans ce code, jamais
-dans les données (même principe que les requêtes paramétrées contre l'injection SQL).
+Toute donnée passe par Text : Rich l'affiche telle quelle, sans interpréter de balisage.
 """
 
 from rich.console import Console
@@ -15,12 +12,12 @@ from epicevents.validators import to_local
 
 
 def console(stderr: bool = False) -> Console:
-    """Console créée à chaque affichage : elle suit la sortie courante (utile aux tests)."""
+    """Console recréée à chaque affichage pour suivre la sortie courante."""
     return Console(stderr=stderr, highlight=False)
 
 
 def cell(value) -> Text:
-    """Donnée utilisateur → Text : jamais interprétée comme du balisage."""
+    """Donnée utilisateur, jamais interprétée comme du balisage."""
     return Text("-" if value is None or value == "" else str(value))
 
 
@@ -32,7 +29,7 @@ def _date(moment, with_time=False) -> Text:
 def _table(title: str, *columns: str) -> Table:
     table = Table(title=title, header_style="bold cyan", show_lines=False)
     for column in columns:
-        table.add_column(column, overflow="fold")  # retour à la ligne : jamais de valeur tronquée par « … »
+        table.add_column(column, overflow="fold")  # jamais de valeur tronquée
     return table
 
 
@@ -68,7 +65,7 @@ def contracts_table(contracts) -> Table:
 
 
 def events_table(events) -> Table:
-    """Les colonnes de la feuille Excel du support, contact client compris."""
+    """Colonnes de la fiche événement du cahier des charges, contact client compris."""
     table = _table(f"Événements ({get_settings().timezone})", "#", "Événement", "Contrat", "Client",
                    "Contact client", "Début", "Fin", "Lieu", "Participants", "Support", "Notes")
     for e in events:
@@ -92,5 +89,5 @@ def success(message: str) -> None:
 
 
 def error(message: str) -> None:
-    """Les messages d'erreur peuvent contenir une saisie : eux aussi passent en Text."""
+    """Le message peut reprendre une saisie utilisateur."""
     console(stderr=True).print(Text.assemble(("[ERREUR] ", "bold red"), message))

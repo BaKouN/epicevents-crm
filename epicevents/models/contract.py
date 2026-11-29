@@ -21,7 +21,6 @@ class Contract(Base):
     client_id: Mapped[int] = mapped_column(
         ForeignKey("clients.id", ondelete="RESTRICT"), nullable=False, index=True
     )
-    # Numeric -> Decimal : calcul exact au centime, contrairement à Float.
     total_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     remaining_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     is_signed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)

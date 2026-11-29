@@ -1,8 +1,6 @@
-"""Autorisation : que peut faire ce collaborateur ? (son identité est vérifiée par authentication).
+"""Autorisation par département, avec règles de propriété, tirées du cahier des charges.
 
-Toutes les règles sont ici, tirées du cahier des charges. Tout ce qui n'est pas
-explicitement autorisé est refusé. Le département vient toujours de la base,
-jamais du jeton.
+Refus par défaut. Le département est relu en base, jamais pris dans le jeton.
 """
 
 from enum import StrEnum
@@ -70,7 +68,6 @@ class PermissionDenied(Exception):
 
 
 def can(collaborator, action: Action, target=None) -> bool:
-    """Vrai seulement si le département autorise l'action et, si besoin, sur cette cible-là."""
     if not collaborator.is_active:
         return False
     role = collaborator.role.name
@@ -79,21 +76,20 @@ def can(collaborator, action: Action, target=None) -> bool:
     rule = OWNERSHIP_RULES.get((role, action))
     if rule is None:
         return True
-    # Règle de propriété sans cible : impossible de vérifier, donc refusé.
+    # Sans cible, la propriété ne peut pas être vérifiée.
     return target is not None and rule(collaborator, target)
 
 
 def require(collaborator, action: Action, target=None) -> None:
-    """Lève PermissionDenied si l'action n'est pas autorisée."""
     if can(collaborator, action, target):
         return
-    # Un collaborateur connecté tente ce qu'il n'a pas le droit de faire : signal de sécurité.
+    # Journalisé comme signal de sécurité.
     monitoring.record_event(
         "Permission refusée", level="warning",
         collaborator_id=collaborator.id, department=collaborator.role.name, action=action.value,
         target_id=getattr(target, "id", "-"),
     )
     if collaborator.is_active and action in ROLE_PERMISSIONS.get(collaborator.role.name, set()):
-        # Le département a ce droit, mais pas sur cette cible : ce n'est pas la sienne.
+        # Droit accordé au département, mais pas sur cette cible.
         raise PermissionDenied("Action non autorisée : vous n'êtes pas responsable de cet élément.")
     raise PermissionDenied("Action non autorisée pour votre département.")

@@ -1,4 +1,4 @@
-"""Authentification : qui est le collaborateur ? (ses droits sont vérifiés ailleurs)."""
+"""Authentification des collaborateurs : identifiants et jeton de session."""
 
 from functools import cache
 
@@ -18,12 +18,11 @@ class AuthenticationError(Exception):
 
 @cache
 def _dummy_hash() -> str:
-    """Hash factice, calculé une fois, vérifié quand l'email est inconnu."""
+    """Hash factice vérifié pour les emails inconnus."""
     return hash_password("mot-de-passe-factice-pour-egaliser-le-temps")
 
 
 def authenticate(session, email: str, password: str) -> Collaborator:
-    """Retourne le collaborateur si l'email et le mot de passe correspondent."""
     collaborator = collaborator_repo.get_by_email(session, normalize_email(email))
     if collaborator is None:
         # Même travail qu'avec un vrai compte : le temps de réponse ne révèle pas si l'email existe.
@@ -41,7 +40,7 @@ def authenticate(session, email: str, password: str) -> Collaborator:
 
 
 def current_collaborator(session, token: str | None, secret: str) -> Collaborator:
-    """Retrouve le collaborateur du jeton et relit en base son statut actif."""
+    """Collaborateur du jeton, relu en base."""
     if token is None:
         raise TokenError("Vous n'êtes pas connecté : lancez d'abord login.")
     collaborator = collaborator_repo.get(session, decode_token(token, secret))

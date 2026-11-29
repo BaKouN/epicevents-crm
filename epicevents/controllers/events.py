@@ -36,7 +36,6 @@ def _dates(start, end):
 
 
 def list_events(session, me, mine=False, unassigned=False) -> list[Event]:
-    """Tous les événements, ceux qui me sont attribués, ou ceux sans support."""
     require(me, Action.EVENT_READ)
     return event_repo.list_filtered(session, me.id if mine else None, unassigned)
 
@@ -45,7 +44,7 @@ def create_event(session, me, contract_id, name, start, end, location, attendees
     contract = contract_repo.get(session, contract_id)
     if contract is None:
         raise NotFound(f"Aucun contrat n°{contract_id}.")
-    require(me, Action.EVENT_CREATE, contract)  # commercial du client seulement
+    require(me, Action.EVENT_CREATE, contract)
     if not contract.is_signed:
         raise ValidationError(f"Le contrat n°{contract_id} n'est pas signé : pas encore d'événement possible.")
     if contract.event is not None:
@@ -65,7 +64,6 @@ def create_event(session, me, contract_id, name, start, end, location, attendees
 
 
 def assign_support(session, me, event_id, support_id) -> Event:
-    """La gestion désigne le membre du support responsable de l'événement."""
     require(me, Action.EVENT_ASSIGN_SUPPORT)
     event = _get(session, event_id)
     support = collaborator_repo.get(session, support_id)
@@ -80,7 +78,6 @@ def assign_support(session, me, event_id, support_id) -> Event:
 
 def update_event(session, me, event_id, name=None, start=None, end=None, location=None,
                  attendees=None, notes=None) -> Event:
-    """Le support met à jour un événement qui lui est attribué ; seuls les champs fournis changent."""
     event = _get(session, event_id)
     require(me, Action.EVENT_UPDATE, event)
     if start is not None or end is not None:

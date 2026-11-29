@@ -30,7 +30,6 @@ def _commit(session) -> None:
 
 
 def list_clients(session, me, mine: bool = False) -> list[Client]:
-    """Tous les clients (lecture ouverte à tous), ou seulement les miens."""
     require(me, Action.CLIENT_READ)
     return client_repo.list_all(session, commercial_id=me.id if mine else None)
 
@@ -51,7 +50,7 @@ def create_client(session, me, full_name, email, phone, company_name) -> Client:
 
 
 def update_client(session, me, client_id, full_name=None, email=None, phone=None, company_name=None) -> Client:
-    """Modifie seulement les champs fournis ; le commercial associé ne change pas ici."""
+    """Le commercial associé ne change que par reassign_client."""
     client = _get(session, client_id)
     require(me, Action.CLIENT_UPDATE, client)
     if full_name is not None:
@@ -67,7 +66,6 @@ def update_client(session, me, client_id, full_name=None, email=None, phone=None
 
 
 def reassign_client(session, me, client_id, commercial_id) -> Client:
-    """La gestion confie le client à un autre commercial, actif (départ, réorganisation)."""
     require(me, Action.CLIENT_REASSIGN)
     client = _get(session, client_id)
     commercial = collaborator_repo.get(session, commercial_id)

@@ -18,7 +18,6 @@ DEFAULT_ROLES = {
 
 
 def seed_roles(session) -> None:
-    """Insère chaque département s'il n'existe pas encore."""
     existing = role_repo.list_names(session)
     for name, description in DEFAULT_ROLES.items():
         if name not in existing:

@@ -21,7 +21,6 @@ class Client(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
     )
-    # RESTRICT : la base refuse de supprimer un commercial qui suit encore des clients.
     commercial_contact_id: Mapped[int] = mapped_column(
         ForeignKey("collaborators.id", ondelete="RESTRICT"), nullable=False, index=True
     )

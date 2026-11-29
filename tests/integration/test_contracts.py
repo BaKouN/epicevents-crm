@@ -25,7 +25,6 @@ def test_commercial_is_deduced_from_the_client(session):
     client.commercial_contact = kate
     session.commit()
 
-    # Une seule source de vérité : changer le commercial du client suffit.
     assert contract.commercial_contact is kate
 
 

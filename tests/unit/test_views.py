@@ -28,9 +28,9 @@ def evil_client():
 def test_markup_in_data_is_shown_literally():
     output = render_in_color(tables.clients_table([evil_client()]))
 
-    assert "[bold red]Evil[/bold red]" in output  # les crochets restent visibles
-    assert "\x1b[1;31mEvil" not in output          # pas de rouge gras : rien n'a été interprété
-    assert "\x1b]8;" not in output                 # pas de lien cliquable caché
+    assert "[bold red]Evil[/bold red]" in output
+    assert "\x1b[1;31mEvil" not in output          # balisage non interprété
+    assert "\x1b]8;" not in output                 # aucun lien caché
 
 
 def test_every_cell_is_plain_text():

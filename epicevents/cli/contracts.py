@@ -59,7 +59,7 @@ def sign(contract_id):
     """Marquer un contrat comme signé (définitif)."""
     with logged_in() as (session, me):
         contract = controller.get_contract(session, me, contract_id)
-        controller.check_can_sign(me, contract)  # refus avant de demander confirmation
+        controller.check_can_sign(me, contract)
         views.show(views.contracts_table([contract]))
         if not click.confirm("La signature est définitive. Signer ce contrat ?"):
             fail("Annulé : rien n'a été modifié.")

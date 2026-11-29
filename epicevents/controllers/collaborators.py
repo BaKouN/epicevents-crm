@@ -36,13 +36,12 @@ def _get(session, collaborator_id: int) -> Collaborator:
 
 
 def _record(message: str, me, collaborator) -> None:
-    """Cahier : création et modification d'un collaborateur journalisées (identifiants seulement)."""
+    """Journalisation exigée par le cahier des charges."""
     monitoring.record_event(message, actor_id=me.id, collaborator_id=collaborator.id,
                             department=collaborator.role.name)
 
 
 def _commit(session) -> None:
-    """Enregistre ; un doublon d'email ou de numéro devient une erreur lisible."""
     try:
         session.commit()
     except IntegrityError:
@@ -81,7 +80,6 @@ def create_collaborator(session, me, employee_number, full_name, email, role_nam
 
 
 def update_collaborator(session, me, collaborator_id, full_name=None, email=None, role_name=None) -> Collaborator:
-    """Modifie seulement les champs fournis."""
     require(me, Action.COLLABORATOR_UPDATE)
     collaborator = _get(session, collaborator_id)
     if full_name is not None:
@@ -107,7 +105,6 @@ def deactivate_collaborator(session, me, collaborator_id) -> Collaborator:
 
 
 def reactivate_collaborator(session, me, collaborator_id) -> Collaborator:
-    """Annule une désactivation ; impossible après une anonymisation."""
     require(me, Action.COLLABORATOR_DEACTIVATE)
     collaborator = _get(session, collaborator_id)
     if collaborator.email.endswith(ANONYMIZED_DOMAIN):

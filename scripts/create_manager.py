@@ -1,7 +1,6 @@
 """Crée le premier compte du département gestion, qui créera ensuite les autres.
 
 Usage : python -m scripts.create_manager
-Le mot de passe est saisi à une invite masquée : jamais en argument ni dans un fichier.
 """
 
 from getpass import getpass
@@ -17,7 +16,6 @@ from epicevents.validators import clean_email
 
 
 def create_manager(session, employee_number: str, full_name: str, email: str, password: str) -> Collaborator:
-    """Enregistre un collaborateur gestion ; seul le hash du mot de passe est stocké."""
     validate_password(password)
     role = role_repo.get_by_name(session, RoleName.GESTION)
     if role is None:
@@ -39,7 +37,6 @@ def create_manager(session, employee_number: str, full_name: str, email: str, pa
 
 
 def ask_password() -> str:
-    """Demande le mot de passe deux fois, sans l'afficher."""
     password = getpass("Mot de passe : ")
     if getpass("Confirmez le mot de passe : ") != password:
         raise ValueError("Les deux mots de passe ne correspondent pas.")

@@ -7,22 +7,22 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 DATETIME_FORMAT = "%Y-%m-%d %H:%M"
 
-# Numeric(10, 2) en base : au plus 8 chiffres avant la virgule.
+# Limite de la colonne Numeric(10, 2).
 MAX_AMOUNT = Decimal("99999999.99")
 
-# Chiffres, espaces, +, tirets, points et parenthèses : +678 123 456 78, (01) 23-45-67-89...
+# Ex. : +678 123 456 78, (01) 23-45-67-89
 PHONE_PATTERN = re.compile(r"^\+?[0-9 ().-]{6,32}$")
 
-# Volontairement simple : un @, un domaine avec un point, aucun espace. L'email réel se vérifie en l'utilisant.
+# Volontairement permissif : seule une adresse utilisée prouve qu'elle existe.
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class ValidationError(ValueError):
-    """Saisie refusée ; le message explique quoi corriger."""
+    """Saisie refusée."""
 
 
 def normalize_email(email: str) -> str:
-    """Minuscules et sans espaces autour : Dawn@Epic.io et dawn@epic.io sont le même compte."""
+    """Minuscules, sans espaces autour : une seule écriture par compte."""
     return email.strip().lower()
 
 
@@ -34,7 +34,6 @@ def clean_email(email: str) -> str:
 
 
 def clean_text(value: str, field: str, max_length: int) -> str:
-    """Texte obligatoire, sans espaces autour, dans la longueur de la colonne."""
     value = value.strip()
     if not value:
         raise ValidationError(f"{field} est obligatoire.")
@@ -51,7 +50,7 @@ def clean_phone(phone: str) -> str:
 
 
 def clean_amount(value, field: str) -> Decimal:
-    """Montant en euros : Decimal exact, positif, au plus 2 décimales (virgule ou point acceptés)."""
+    """Montant en euros, virgule ou point décimal acceptés."""
     try:
         amount = Decimal(str(value).strip().replace(",", "."))
     except InvalidOperation:

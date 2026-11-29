@@ -19,18 +19,15 @@ EXPECTED_ERRORS = (AuthenticationError, TokenError, PermissionDenied, NotFound, 
 
 
 def open_session():
-    """Ouvre une session sur la base configurée par DATABASE_URL."""
     return create_session_factory(create_db_engine(get_settings().database_url))()
 
 
 def fail(message: str) -> None:
-    """Affiche l'erreur sur la sortie d'erreur et quitte avec le code 1."""
     views.error(message)
     raise SystemExit(1)
 
 
 def handle_errors(command):
-    """Transforme les erreurs attendues en message [ERREUR] et code de sortie 1."""
     @wraps(command)
     def wrapper(*args, **kwargs):
         try:
@@ -38,7 +35,7 @@ def handle_errors(command):
         except EXPECTED_ERRORS as error:
             fail(str(error))
         except Exception as error:
-            # Un bug : Sentry reçoit la trace complète, l'utilisateur un message sans détail interne.
+            # Trace complète vers Sentry, aucun détail interne affiché.
             monitoring.record_exception(error)
             fail("Erreur inattendue : elle a été signalée à l'équipe technique.")
     return wrapper
@@ -46,7 +43,6 @@ def handle_errors(command):
 
 @contextmanager
 def logged_in():
-    """Ouvre une session et retrouve le collaborateur du jeton, relu en base."""
     token = token_store.load_token(token_store.DEFAULT_TOKEN_PATH)
     with open_session() as session:
         yield session, current_collaborator(session, token, get_settings().jwt_secret)

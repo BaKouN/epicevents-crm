@@ -100,7 +100,7 @@ def test_only_gestion_reassigns_a_client(session, dawn, bill, jane):
     client = create_kevin(session, bill)
 
     with pytest.raises(PermissionDenied):
-        controller.reassign_client(session, bill, client.id, jane.id)  # se retirer ou refiler un client
+        controller.reassign_client(session, bill, client.id, jane.id)
 
     controller.reassign_client(session, dawn, client.id, jane.id)
     assert client.commercial_contact is jane

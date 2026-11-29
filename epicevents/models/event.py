@@ -17,7 +17,7 @@ class Event(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(180), nullable=False)
-    # unique : un contrat donne un seul événement, la base bloque les doublons.
+    # Un seul événement par contrat.
     contract_id: Mapped[int] = mapped_column(
         ForeignKey("contracts.id", ondelete="RESTRICT"), unique=True, nullable=False
     )

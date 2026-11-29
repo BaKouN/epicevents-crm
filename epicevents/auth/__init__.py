@@ -1,1 +1,1 @@
-"""Authentification : hachage des mots de passe, puis jetons JWT."""
+"""Authentification et autorisation."""

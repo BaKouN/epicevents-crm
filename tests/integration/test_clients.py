@@ -48,5 +48,5 @@ def test_commercial_with_clients_cannot_be_deleted(session):
     session.delete(commercial)
     with pytest.raises(IntegrityError) as error:
         session.commit()
-    # C'est la clé étrangère (RESTRICT) qui refuse, pas un commercial_contact_id vidé par l'ORM (NOT NULL).
+    # Refus par la clé étrangère (RESTRICT), et non par un NOT NULL après mise à NULL par l'ORM.
     assert "foreign key" in str(error.value).lower()  # SQLite et PostgreSQL

@@ -10,7 +10,6 @@ def get(session, event_id: int) -> Event | None:
 
 
 def list_filtered(session, support_id=None, unassigned=False) -> list[Event]:
-    """Événements, éventuellement filtrés : d'un support, ou sans support attribué."""
     query = select(Event).order_by(Event.start_date)
     if support_id is not None:
         query = query.where(Event.support_contact_id == support_id)

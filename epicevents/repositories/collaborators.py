@@ -1,4 +1,4 @@
-"""Requêtes sur les collaborateurs (l'équivalent d'un Manager Django)."""
+"""Requêtes sur les collaborateurs."""
 
 from sqlalchemy import select
 
@@ -14,7 +14,7 @@ def get_by_email(session, email: str) -> Collaborator | None:
 
 
 def list_all(session) -> list[Collaborator]:
-    """Les comptes actifs d'abord, puis par numéro d'ordre (#)."""
+    """Comptes actifs d'abord, puis par identifiant."""
     query = select(Collaborator).order_by(Collaborator.is_active.desc(), Collaborator.id)
     return list(session.scalars(query))
 

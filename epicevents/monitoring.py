@@ -9,10 +9,10 @@ import sentry_sdk
 
 
 def strip_query_parameters(crumb, _hint):
-    """Les requêtes SQL du fil d'Ariane gardent leur texte (avec des ?) mais jamais leurs valeurs.
+    """Retire les valeurs des requêtes SQL du fil d'Ariane.
 
-    Constaté par les tests : sans ce filtre, l'intégration SQLAlchemy joint les paramètres
-    (nom, email, hash du mot de passe) à chaque événement, même avec database_query_data=False.
+    L'intégration SQLAlchemy les joint à chaque événement (noms, emails, hashes),
+    même avec database_query_data=False.
     """
     if crumb.get("category") == "query":
         crumb.get("data", {}).pop("db.params", None)
@@ -29,8 +29,7 @@ def init_sentry(dsn: str, environment: str) -> bool:
         data_collection={
             # Aucune identité automatique (id, email, IP).
             "user_info": False,
-            # Par défaut, le SDK 3 envoie les variables locales de chaque frame SANS les masquer :
-            # un mot de passe en cours de vérification partirait en clair.
+            # Par défaut, le SDK 3 envoie les variables locales non masquées (mots de passe compris).
             "stack_frame_variables": False,
         },
         before_breadcrumb=strip_query_parameters,
@@ -53,6 +52,5 @@ def record_exception(error: BaseException) -> None:
 
 
 def _send_now() -> None:
-    """Une commande CLI se termine aussitôt : on envoie tout de suite plutôt qu'à la sortie,
-    où le SDK afficherait « Sentry is attempting to send… » à l'utilisateur."""
+    """Envoi immédiat : à la sortie de la CLI, le SDK afficherait un message d'attente."""
     sentry_sdk.flush(timeout=2)

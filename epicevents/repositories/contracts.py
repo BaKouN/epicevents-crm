@@ -10,7 +10,6 @@ def get(session, contract_id: int) -> Contract | None:
 
 
 def list_filtered(session, commercial_id=None, unsigned=False, unpaid=False) -> list[Contract]:
-    """Contrats, éventuellement filtrés : d'un commercial, non signés, pas entièrement payés."""
     query = select(Contract).join(Contract.client).order_by(Contract.created_at.desc())
     if commercial_id is not None:
         query = query.where(Client.commercial_contact_id == commercial_id)

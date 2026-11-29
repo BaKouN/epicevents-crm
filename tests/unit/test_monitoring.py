@@ -24,7 +24,7 @@ def test_business_event_carries_tags(sentry_events):
 
 
 def test_local_variables_never_leave_the_machine(sentry_events):
-    typed_password = secrets.token_urlsafe(16)  # comme une saisie : absent du code source
+    typed_password = secrets.token_urlsafe(16)  # absent du code source, comme une saisie
 
     def check_login(password):
         raise RuntimeError("bug pendant le login")
@@ -36,9 +36,9 @@ def test_local_variables_never_leave_the_machine(sentry_events):
 
     event = sentry_events[0]
     frames = event["exception"]["values"][0]["stacktrace"]["frames"]
-    assert "bug pendant le login" in json.dumps(event)      # l'erreur part bien
-    assert typed_password not in json.dumps(event)          # la valeur saisie, jamais
-    assert not any("vars" in frame for frame in frames)     # aucune variable locale embarquée
+    assert "bug pendant le login" in json.dumps(event)
+    assert typed_password not in json.dumps(event)
+    assert not any("vars" in frame for frame in frames)
 
 
 def test_sql_parameters_are_removed_from_breadcrumbs():

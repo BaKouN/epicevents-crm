@@ -27,7 +27,7 @@ def test_settings_have_safe_defaults(monkeypatch):
 
     assert settings.database_url.startswith("sqlite:///")
     assert settings.environment == "development"
-    assert settings.jwt_secret == ""  # aucun secret par défaut dans le code
+    assert settings.jwt_secret == ""
     assert settings.timezone == "Europe/Paris"
 
 
