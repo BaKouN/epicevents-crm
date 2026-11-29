@@ -15,6 +15,7 @@ class Action(StrEnum):
     COLLABORATOR_CREATE = "collaborator:create"
     COLLABORATOR_UPDATE = "collaborator:update"
     COLLABORATOR_DEACTIVATE = "collaborator:deactivate"
+    COLLABORATOR_ANONYMIZE = "collaborator:anonymize"
     CLIENT_READ = "client:read"
     CLIENT_CREATE = "client:create"
     CLIENT_UPDATE = "client:update"
@@ -36,6 +37,7 @@ ROLE_PERMISSIONS: dict[str, set[Action]] = {
         Action.COLLABORATOR_CREATE,
         Action.COLLABORATOR_UPDATE,
         Action.COLLABORATOR_DEACTIVATE,
+        Action.COLLABORATOR_ANONYMIZE,
         Action.CONTRACT_CREATE,
         Action.CONTRACT_UPDATE,
         Action.EVENT_ASSIGN_SUPPORT,

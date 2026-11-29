@@ -6,25 +6,26 @@ Le mot de passe est saisi à une invite masquée : jamais en argument ni dans un
 
 from getpass import getpass
 
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, OperationalError
 
 from epicevents.auth.passwords import hash_password, validate_password
 from epicevents.config import get_settings
 from epicevents.database import create_db_engine, create_session_factory
-from epicevents.models import Collaborator, Role, RoleName
+from epicevents.models import Collaborator, RoleName
+from epicevents.repositories import roles as role_repo
+from epicevents.validators import clean_email
 
 
 def create_manager(session, employee_number: str, full_name: str, email: str, password: str) -> Collaborator:
     """Enregistre un collaborateur gestion ; seul le hash du mot de passe est stocké."""
     validate_password(password)
-    role = session.scalar(select(Role).where(Role.name == RoleName.GESTION))
+    role = role_repo.get_by_name(session, RoleName.GESTION)
     if role is None:
         raise RuntimeError("Département gestion introuvable : lancez d'abord python -m scripts.init_db.")
     manager = Collaborator(
         employee_number=employee_number,
         full_name=full_name,
-        email=email,
+        email=clean_email(email),
         password_hash=hash_password(password),
         role=role,
     )

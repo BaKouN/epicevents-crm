@@ -3,11 +3,10 @@
 Usage : python -m scripts.init_db
 """
 
-from sqlalchemy import select
-
 from epicevents.config import get_settings
 from epicevents.database import create_db_engine, create_session_factory, init_db
 from epicevents.models import Role, RoleName
+from epicevents.repositories import roles as role_repo
 
 DEFAULT_ROLES = {
     RoleName.GESTION: "Gère les collaborateurs et les contrats, assigne le support aux événements.",
@@ -18,7 +17,7 @@ DEFAULT_ROLES = {
 
 def seed_roles(session) -> None:
     """Insère chaque département s'il n'existe pas encore."""
-    existing = set(session.scalars(select(Role.name)))
+    existing = role_repo.list_names(session)
     for name, description in DEFAULT_ROLES.items():
         if name not in existing:
             session.add(Role(name=name, description=description))
