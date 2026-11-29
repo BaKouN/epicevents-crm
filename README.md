@@ -1,10 +1,30 @@
 # Epic Events CRM
 
-CRM interne en ligne de commande pour Epic Events (Python, SQLAlchemy, JWT, Sentry).
+CRM interne en ligne de commande pour Epic Events : collaborateurs, clients, contrats et événements, avec un accès limité à ce dont chaque département a besoin.
+
+Python, SQLAlchemy, Click, Rich, JWT, Argon2id, Sentry. SQLite par défaut, PostgreSQL en production.
 
 ## Prérequis
 
-- Python 3.11 à 3.13
+- Python 3.11 ou plus récent (suite de tests vérifiée sur 3.11 et 3.13)
+- Docker, seulement pour lancer PostgreSQL (facultatif)
+
+## Architecture
+
+MVC avec une couche Repository.
+
+```
+epicevents.py            point d'entrée
+epicevents/cli/          commandes Click : lire la saisie, appeler un contrôleur, afficher      (contrôleur d'interface)
+epicevents/controllers/  règles du cahier des charges : permissions, validation, cas métier     (logique métier)
+epicevents/repositories/ les seules requêtes SQLAlchemy du projet                               (accès aux données)
+epicevents/models/       tables SQLAlchemy                                                       (modèle)
+epicevents/views/        tableaux Rich                                                           (vue)
+epicevents/auth/         mots de passe (Argon2id), jetons JWT, stockage du jeton, permissions
+epicevents/validators.py validation et normalisation des saisies
+epicevents/monitoring.py journalisation Sentry
+scripts/                 création des tables et du premier compte gestion
+```
 
 ## Installation
 
@@ -51,16 +71,35 @@ make test-postgres        # toute la suite de tests sur PostgreSQL
 
 ### Choix de conception
 
-1. **Départements dans leur propre table.** Ajouter un département ne demande aucune migration, et la base refuse un département qui n'existe pas.
+1. **Départements dans leur propre table**, référencée par clé étrangère.
 2. **Collaborateurs désactivés, pas supprimés** (`is_active`). Les clients, contrats et événements gardent leur collaborateur et l'historique reste consultable. En cas de demande d'effacement, on anonymise le nom et l'email au lieu de supprimer la ligne.
 3. **Chaque information stockée une seule fois (3e forme normale).** Le commercial d'un contrat est celui du client, le client d'un événement est celui du contrat. Réattribuer un client ne laisse aucun contrat pointer vers l'ancien commercial.
-4. **Montants en `Numeric(10, 2)`, lus en `Decimal`.** Calcul exact au centime, là où un `float` donne `0.1 + 0.2 = 0.30000000000000004`.
+4. **Montants en `Numeric(10, 2)`, lus en `Decimal`** : exacts au centime.
 5. **Un seul événement par contrat** (`contract_id` unique) : la base bloque les doublons.
 6. **Suppressions maîtrisées.**
    - `ON DELETE RESTRICT` : impossible de supprimer un département, un commercial, un client ou un contrat encore utilisé.
    - `ON DELETE SET NULL` sur le support d'un événement : l'événement reste et redevient « à attribuer ».
-   - `passive_deletes` côté SQLAlchemy : c'est la base qui applique ces règles, l'ORM ne vide pas les clés étrangères avant le `DELETE`.
+   - `passive_deletes` côté SQLAlchemy, pour que ces règles soient appliquées par la base.
 7. **Règles métier aussi garanties par la base (`CHECK`).** Montants positifs, reste à payer inférieur ou égal au total, fin d’événement après le début, nombre de participants jamais négatif. Même un bug de l'application ne peut pas enregistrer ces valeurs.
+
+## Permissions
+
+Tout ce qui n'est pas listé est refusé. Le département est relu en base à chaque commande, jamais pris dans le jeton.
+
+| Action | Gestion | Commercial | Support |
+|---|---|---|---|
+| Lire clients, contrats, événements | ✅ | ✅ | ✅ |
+| Gérer les collaborateurs (créer, modifier, désactiver, anonymiser) | ✅ | | |
+| Créer un client (il lui est associé) | | ✅ | |
+| Modifier un client | | ses clients | |
+| Réattribuer un client à un autre commercial | ✅ | | |
+| Créer un contrat | ✅ | | |
+| Modifier ou signer un contrat | ✅ tous | contrats de ses clients | |
+| Créer un événement (contrat signé) | | ses clients | |
+| Attribuer un support à un événement | ✅ | | |
+| Modifier un événement | | | ceux qui lui sont attribués |
+
+Un compte désactivé ne peut plus rien faire, même avec un jeton encore valide.
 
 ## Connexion
 
@@ -70,7 +109,7 @@ python epicevents.py whoami    # collaborateur connecté et son département
 python epicevents.py logout    # supprime le jeton de la machine
 ```
 
-Le jeton JWT (valable 8 h) est gardé dans `~/.epicevents/token`, lisible par son seul propriétaire (0600). Il ne contient que l'identifiant du collaborateur : le département et le statut actif sont relus en base à chaque commande.
+Le jeton JWT (valable 8 h) est gardé dans `~/.epicevents/token` (0600). Il ne contient que l'identifiant du collaborateur ; département et statut actif sont relus en base à chaque commande.
 
 ## Collaborateurs (département gestion)
 
@@ -83,7 +122,7 @@ python epicevents.py collaborators reactivate <id>     # annule une désactivati
 python epicevents.py collaborators anonymize <id>      # demande d'effacement : irréversible
 ```
 
-`anonymize` ne s'applique qu'à un compte déjà désactivé et demande de retaper son numéro d'employé, comme la suppression d'un dépôt GitHub.
+`anonymize` ne s'applique qu'à un compte déjà désactivé et demande de retaper son numéro d'employé.
 
 ## Clients
 
@@ -125,6 +164,26 @@ Renseigner `SENTRY_DSN` dans `.env` (vide = désactivé). Sont envoyés :
 
 Aucune donnée personnelle ne part : seulement des identifiants, des départements et des actions. Les variables locales des erreurs et les paramètres des requêtes SQL sont retirés, et des tests le vérifient.
 
+## Sécurité
+
+| Risque | Protection |
+|---|---|
+| Injection SQL | Toutes les requêtes passent par l'ORM, en requêtes paramétrées ; aucun SQL construit par concaténation. |
+| Mots de passe | Argon2id salé (`argon2-cffi`), 15 caractères minimum (NIST SP 800-63B-4), saisis à une invite masquée, jamais en argument. |
+| Comptes à deviner | Même message pour un email inconnu et un mauvais mot de passe ; un hash factice est vérifié pour que le temps de réponse ne trahisse rien. |
+| Jeton volé ou falsifié | JWT HS256 de 8 h, signature et algorithme vérifiés (`alg: none` refusé), secret de 32 caractères minimum, fichier en 0600. |
+| Accès excessif | Moindre privilège, refus par défaut, règles de propriété (voir *Permissions*). |
+| Saisies invalides | Validation avant toute écriture, et contraintes `CHECK`, `UNIQUE` et clés étrangères en base en dernier filet. |
+| Injection de balisage dans le terminal | Chaque donnée est affichée par Rich comme du texte brut (`Text`), jamais interprétée. |
+| Secrets | Aucun dans le code : `.env` (ignoré par Git) ; `init_db` masque le mot de passe de la base. |
+| Fuite vers Sentry | Ni nom, ni email, ni hash, ni variable locale, ni paramètre SQL (vérifié par des tests). |
+
+## Limites connues
+
+- **La CLI parle directement à la base.** Le jeton JWT retient la session entre deux commandes ; il ne protège pas la base contre quelqu'un qui possède `DATABASE_URL`. En production, il faudrait une API entre la CLI et la base, ou au minimum un compte de base aux droits limités par poste.
+- **Le jeton ne se révoque pas un par un.** Désactiver le compte coupe l'accès à la commande suivante. Pour « déconnecter tous les appareils » d'un compte resté actif, il faudrait un numéro de version de jeton enregistré en base.
+- **SQLite en développement** stocke les montants en REAL et compare les dates comme du texte. L'application compense (lecture en `Decimal`, dates en UTC), et PostgreSQL règle les deux en production.
+
 ## Tests et qualité
 
 ```bash
@@ -139,7 +198,7 @@ make check                # flake8, toute la suite avec couverture, puis le cœu
 
 ### Couverture : le seuil suit le risque
 
-- **Cœur de sécurité à 100 %** : `auth/` (mots de passe, jetons, permissions), `controllers/` (règles du cahier des charges), `validators.py` et `monitoring.py`. Une ligne non testée ici peut être une faille ou une règle non vérifiée.
-- **Tout le code à 80 % minimum**, comme garde-fou (`.coveragerc`).
+- **Cœur de sécurité à 100 %** : `auth/`, `controllers/`, `validators.py` et `monitoring.py`.
+- **Tout le code à 80 % minimum** (`.coveragerc`).
 - Les lignes non couvertes restantes sont des `__repr__` de débogage, des messages « rien à modifier » et les `main()` interactifs des scripts, exécutés par les tests de bout en bout (dans d'autres processus, donc non mesurés).
 - Un futur script ponctuel (import de données…) peut être exclu dans `.coveragerc`, avec la raison écrite à côté.
