@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from functools import wraps
 
+from epicevents import monitoring
 from epicevents.auth import token_store
 from epicevents.auth.authentication import AuthenticationError, current_collaborator
 from epicevents.auth.permissions import PermissionDenied
@@ -36,6 +37,10 @@ def handle_errors(command):
             return command(*args, **kwargs)
         except EXPECTED_ERRORS as error:
             fail(str(error))
+        except Exception as error:
+            # Un bug : Sentry reçoit la trace complète, l'utilisateur un message sans détail interne.
+            monitoring.record_exception(error)
+            fail("Erreur inattendue : elle a été signalée à l'équipe technique.")
     return wrapper
 
 

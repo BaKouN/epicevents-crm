@@ -60,3 +60,16 @@ def test_login_refuses_a_placeholder_secret(cli_env, monkeypatch):
 
     assert result.exit_code == 1
     assert not cli_env.exists()
+
+
+def test_unexpected_error_is_reported_and_hidden_from_the_user(cli_env, monkeypatch):
+    reported = []
+    monkeypatch.setattr(main.common.monitoring, "record_exception", reported.append)
+    monkeypatch.setattr(main, "authenticate", lambda *args: 1 / 0)
+
+    result = run("login", "--email", "bill@epicevents.io", input=f"{PASSWORD}\n")
+
+    assert result.exit_code == 1
+    assert "Erreur inattendue" in result.output
+    assert "ZeroDivisionError" not in result.output  # aucun détail interne affiché
+    assert isinstance(reported[0], ZeroDivisionError)

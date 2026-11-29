@@ -8,6 +8,7 @@ import secrets
 
 from sqlalchemy.exc import IntegrityError
 
+from epicevents import monitoring
 from epicevents.auth.passwords import hash_password, validate_password
 from epicevents.auth.permissions import Action, require
 from epicevents.controllers.errors import NotFound
@@ -32,6 +33,12 @@ def _get(session, collaborator_id: int) -> Collaborator:
     if collaborator is None:
         raise NotFound(f"Aucun collaborateur n°{collaborator_id}.")
     return collaborator
+
+
+def _record(message: str, me, collaborator) -> None:
+    """Cahier : création et modification d'un collaborateur journalisées (identifiants seulement)."""
+    monitoring.record_event(message, actor_id=me.id, collaborator_id=collaborator.id,
+                            department=collaborator.role.name)
 
 
 def _commit(session) -> None:
@@ -69,6 +76,7 @@ def create_collaborator(session, me, employee_number, full_name, email, role_nam
     )
     collaborator_repo.add(session, collaborator)
     _commit(session)
+    _record("Collaborateur créé", me, collaborator)
     return collaborator
 
 
@@ -83,6 +91,7 @@ def update_collaborator(session, me, collaborator_id, full_name=None, email=None
     if role_name is not None:
         collaborator.role = _role(session, role_name)
     _commit(session)
+    _record("Collaborateur modifié", me, collaborator)
     return collaborator
 
 
@@ -93,6 +102,7 @@ def deactivate_collaborator(session, me, collaborator_id) -> Collaborator:
         raise ValidationError("Vous ne pouvez pas désactiver votre propre compte.")
     collaborator.is_active = False
     _commit(session)
+    _record("Collaborateur désactivé", me, collaborator)
     return collaborator
 
 
@@ -104,6 +114,7 @@ def reactivate_collaborator(session, me, collaborator_id) -> Collaborator:
         raise ValidationError("Compte anonymisé : il ne peut plus être réactivé, créez un nouveau compte.")
     collaborator.is_active = True
     _commit(session)
+    _record("Collaborateur réactivé", me, collaborator)
     return collaborator
 
 
@@ -122,4 +133,5 @@ def anonymize_collaborator(session, me, collaborator_id) -> Collaborator:
     collaborator.employee_number = f"ANON-{collaborator.id}"
     collaborator.password_hash = hash_password(secrets.token_urlsafe(32))  # mot de passe jeté aussitôt
     _commit(session)
+    _record("Collaborateur anonymisé", me, collaborator)
     return collaborator

@@ -10,6 +10,7 @@ from epicevents.cli.clients import clients
 from epicevents.cli.contracts import contracts
 from epicevents.cli.events import events
 from epicevents.cli.collaborators import collaborators
+from epicevents import monitoring
 from epicevents.config import get_settings
 from epicevents.views import tables as views
 
@@ -17,6 +18,8 @@ from epicevents.views import tables as views
 @click.group()
 def cli():
     """Epic Events CRM."""
+    settings = get_settings()
+    monitoring.init_sentry(settings.sentry_dsn, settings.environment)
 
 
 cli.add_command(collaborators)

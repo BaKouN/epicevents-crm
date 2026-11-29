@@ -7,6 +7,7 @@ jamais du jeton.
 
 from enum import StrEnum
 
+from epicevents import monitoring
 from epicevents.models import RoleName
 
 
@@ -86,6 +87,12 @@ def require(collaborator, action: Action, target=None) -> None:
     """Lève PermissionDenied si l'action n'est pas autorisée."""
     if can(collaborator, action, target):
         return
+    # Un collaborateur connecté tente ce qu'il n'a pas le droit de faire : signal de sécurité.
+    monitoring.record_event(
+        "Permission refusée", level="warning",
+        collaborator_id=collaborator.id, department=collaborator.role.name, action=action.value,
+        target_id=getattr(target, "id", "-"),
+    )
     if collaborator.is_active and action in ROLE_PERMISSIONS.get(collaborator.role.name, set()):
         # Le département a ce droit, mais pas sur cette cible : ce n'est pas la sienne.
         raise PermissionDenied("Action non autorisée : vous n'êtes pas responsable de cet élément.")

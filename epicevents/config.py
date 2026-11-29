@@ -21,6 +21,7 @@ class Settings:
     environment: str
     jwt_secret: str
     timezone: str
+    sentry_dsn: str
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -33,6 +34,8 @@ class Settings:
             jwt_secret=os.getenv("EPIC_JWT_SECRET", ""),
             # Fuseau dans lequel l'équipe saisit et lit les dates ; tout est stocké en UTC.
             timezone=os.getenv("EPIC_TIMEZONE", "Europe/Paris"),
+            # Vide : Sentry désactivé (développement, tests).
+            sentry_dsn=os.getenv("SENTRY_DSN", ""),
         )
 
 

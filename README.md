@@ -102,6 +102,17 @@ python epicevents.py events update <id> --attendees 80     # support attribué
 
 Les dates se saisissent et s'affichent dans le fuseau `EPIC_TIMEZONE` (Europe/Paris par défaut) et sont stockées en UTC.
 
+## Journalisation (Sentry)
+
+Renseigner `SENTRY_DSN` dans `.env` (vide = désactivé). Sont envoyés :
+
+- les exceptions inattendues (l'utilisateur voit seulement « Erreur inattendue ») ;
+- la création, la modification, la désactivation, la réactivation et l'anonymisation d'un collaborateur ;
+- la signature d'un contrat ;
+- les permissions refusées, en avertissement (signal de sécurité).
+
+Aucune donnée personnelle ne part : seulement des identifiants, des départements et des actions. Les variables locales des erreurs et les paramètres des requêtes SQL sont retirés, et des tests le vérifient.
+
 ## Tests et qualité
 
 ```bash

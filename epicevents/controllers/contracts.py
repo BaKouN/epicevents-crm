@@ -4,6 +4,7 @@ La signature est définitive : un contrat signé ne redevient jamais non signé,
 car un événement ne peut exister que pour un contrat signé.
 """
 
+from epicevents import monitoring
 from epicevents.auth.permissions import Action, require
 from epicevents.controllers.errors import NotFound
 from epicevents.models import Contract
@@ -74,4 +75,6 @@ def sign_contract(session, me, contract_id) -> Contract:
     check_can_sign(me, contract)
     contract.is_signed = True
     session.commit()
+    # Cahier : la signature d'un contrat est journalisée.
+    monitoring.record_event("Contrat signé", actor_id=me.id, contract_id=contract.id, client_id=contract.client_id)
     return contract
