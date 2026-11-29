@@ -76,6 +76,9 @@ python epicevents.py collaborators anonymize <id>      # demande d'effacement : 
 ## Tests et qualité
 
 ```bash
-pytest
+pytest                    # toute la suite
+pytest tests/unit         # unitaires : une fonction seule, sans base (le plus rapide)
+pytest tests/integration  # intégration : modèles, contrôleurs et permissions sur une vraie base SQLite en mémoire
+pytest tests/functional   # fonctionnels : une commande CLI complète, comme un utilisateur
 flake8
 ```
