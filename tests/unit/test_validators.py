@@ -1,8 +1,10 @@
 """Tests de la validation des saisies."""
 
+from decimal import Decimal
+
 import pytest
 
-from epicevents.validators import ValidationError, clean_email, clean_phone, clean_text
+from epicevents.validators import ValidationError, clean_amount, clean_email, clean_phone, clean_text
 
 
 def test_email_is_lowercased_and_trimmed():
@@ -35,3 +37,17 @@ def test_usual_phone_formats_are_accepted(phone):
 def test_invalid_phone_is_refused(phone):
     with pytest.raises(ValidationError):
         clean_phone(phone)
+
+
+@pytest.mark.parametrize("value, expected", [("1000", "1000.00"), ("1000,5", "1000.50"), ("0.10", "0.10")])
+def test_amount_is_an_exact_decimal(value, expected):
+    assert clean_amount(value, "Le montant") == Decimal(expected)
+
+
+@pytest.mark.parametrize("value, message", [
+    ("abc", "un nombre"), ("NaN", "un nombre"), ("Infinity", "un nombre"),
+    ("-1", "négatif"), ("10.001", "2 décimales"), ("100000000", "maximum"),
+])
+def test_invalid_amount_is_refused(value, message):
+    with pytest.raises(ValidationError, match=message):
+        clean_amount(value, "Le montant")

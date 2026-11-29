@@ -1,6 +1,10 @@
 """Validation et normalisation des saisies, avant toute écriture en base."""
 
 import re
+from decimal import Decimal, InvalidOperation
+
+# Numeric(10, 2) en base : au plus 8 chiffres avant la virgule.
+MAX_AMOUNT = Decimal("99999999.99")
 
 # Chiffres, espaces, +, tirets, points et parenthèses : +678 123 456 78, (01) 23-45-67-89...
 PHONE_PATTERN = re.compile(r"^\+?[0-9 ().-]{6,32}$")
@@ -40,3 +44,20 @@ def clean_phone(phone: str) -> str:
     if not PHONE_PATTERN.match(phone) or sum(char.isdigit() for char in phone) < 6:
         raise ValidationError(f"Téléphone invalide : {phone!r}.")
     return phone
+
+
+def clean_amount(value, field: str) -> Decimal:
+    """Montant en euros : Decimal exact, positif, au plus 2 décimales (virgule ou point acceptés)."""
+    try:
+        amount = Decimal(str(value).strip().replace(",", "."))
+    except InvalidOperation:
+        raise ValidationError(f"{field} doit être un nombre : {value!r}.")
+    if not amount.is_finite():
+        raise ValidationError(f"{field} doit être un nombre : {value!r}.")
+    if amount < 0:
+        raise ValidationError(f"{field} ne peut pas être négatif.")
+    if amount != amount.quantize(Decimal("0.01")):
+        raise ValidationError(f"{field} : 2 décimales maximum (centimes).")
+    if amount > MAX_AMOUNT:
+        raise ValidationError(f"{field} : {MAX_AMOUNT} € maximum.")
+    return amount.quantize(Decimal("0.01"))
