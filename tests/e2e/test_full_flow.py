@@ -31,8 +31,10 @@ def env(tmp_path):
 
 
 def run(env, *args, stdin=""):
+    # Sans terminal de contrôle, getpass lit stdin au lieu d'ouvrir /dev/tty :
+    # le test reste non interactif même lancé depuis un vrai terminal.
     return subprocess.run([sys.executable, *args], input=stdin, capture_output=True, text=True,
-                          cwd=PROJECT, env=env, timeout=60)
+                          cwd=PROJECT, env=env, timeout=60, start_new_session=True)
 
 
 def test_install_then_login_whoami_logout(env, tmp_path):
