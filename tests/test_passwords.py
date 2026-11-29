@@ -1,8 +1,9 @@
 """Tests du hachage des mots de passe."""
 
+import pytest
 from argon2 import PasswordHasher
 
-from epicevents.auth.passwords import hash_password, needs_rehash, verify_password
+from epicevents.auth.passwords import hash_password, needs_rehash, validate_password, verify_password
 
 
 def test_hash_is_argon2id_and_never_the_password():
@@ -32,3 +33,12 @@ def test_hash_made_with_weaker_parameters_needs_rehash():
 
     assert needs_rehash(weak_hash) is True
     assert needs_rehash(hash_password("s3cret-Passw0rd")) is False
+
+
+def test_password_of_15_characters_is_accepted():
+    validate_password("a" * 15)
+
+
+def test_password_shorter_than_15_characters_is_refused():
+    with pytest.raises(ValueError):
+        validate_password("a" * 14)

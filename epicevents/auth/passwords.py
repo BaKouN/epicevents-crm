@@ -3,8 +3,18 @@
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 
+# NIST SP 800-63B-4 : au moins 15 caractères quand le mot de passe est le seul facteur,
+# et aucune règle de composition imposée (majuscule, chiffre, symbole...).
+MIN_PASSWORD_LENGTH = 15
+
 # Paramètres par défaut d'argon2-cffi : Argon2id, profil recommandé par la RFC 9106.
 _hasher = PasswordHasher()
+
+
+def validate_password(password: str) -> None:
+    """Lève ValueError si le mot de passe est trop court (len compte les caractères Unicode)."""
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise ValueError(f"Le mot de passe doit contenir au moins {MIN_PASSWORD_LENGTH} caractères.")
 
 
 def hash_password(password: str) -> str:

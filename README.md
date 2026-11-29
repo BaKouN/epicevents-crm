@@ -23,6 +23,12 @@ python -m scripts.init_db
 
 Crée les tables et les trois départements. Relançable sans risque.
 
+```bash
+python -m scripts.create_manager
+```
+
+Crée le premier compte du département gestion. Le mot de passe (15 caractères minimum, NIST SP 800-63B-4) est saisi à une invite masquée, jamais en argument.
+
 Schéma complet : [`docs/ERD.md`](docs/ERD.md).
 
 ### Choix de conception
