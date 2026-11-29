@@ -132,3 +132,11 @@ def test_list_shows_active_accounts_first_then_by_id(session, dawn, bill):
     controller.deactivate_collaborator(session, dawn, bill.id)
 
     assert controller.list_collaborators(session, dawn) == [dawn, kate, bill]
+
+
+def test_update_validates_and_lowercases_the_email(session, dawn, bill):
+    with pytest.raises(ValidationError):
+        controller.update_collaborator(session, dawn, bill.id, email="pas-un-email")
+
+    controller.update_collaborator(session, dawn, bill.id, email="Bill.B@EpicEvents.io")
+    assert bill.email == "bill.b@epicevents.io"

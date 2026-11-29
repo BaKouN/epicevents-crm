@@ -18,9 +18,14 @@ def session():
 
 
 @pytest.fixture(autouse=True)
-def no_real_sentry(monkeypatch):
-    """Le .env de développement peut contenir un vrai DSN : les tests n'envoient jamais rien."""
+def isolated_settings(monkeypatch):
+    """Les tests ne dépendent jamais du .env ni de l'environnement de la machine.
+
+    - SENTRY_DSN vide : un vrai DSN de développement ne reçoit rien des tests.
+    - EPIC_TIMEZONE fixé : les dates affichées sont les mêmes partout.
+    """
     monkeypatch.setenv("SENTRY_DSN", "")
+    monkeypatch.setenv("EPIC_TIMEZONE", "Europe/Paris")
 
 
 @pytest.fixture()

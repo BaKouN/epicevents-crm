@@ -117,3 +117,21 @@ def test_client_goes_only_to_an_active_commercial(session, dawn, bill, jane, kat
     with pytest.raises(ValidationError, match="désactivé"):
         controller.reassign_client(session, dawn, client.id, jane.id)
     assert client.commercial_contact is bill
+
+
+@pytest.mark.parametrize("field, value", [("full_name", " "), ("email", "pas-un-email"), ("phone", "abc"),
+                                          ("company_name", " ")])
+def test_updates_are_validated_like_creations(session, bill, field, value):
+    client = create_kevin(session, bill)
+
+    with pytest.raises(ValidationError):
+        controller.update_client(session, bill, client.id, **{field: value})
+
+
+def test_update_can_change_every_field(session, bill):
+    client = create_kevin(session, bill)
+
+    controller.update_client(session, bill, client.id, full_name="Kevin C.", email="K@Startup.io",
+                             company_name="Cool Startup SAS")
+
+    assert (client.full_name, client.email, client.company_name) == ("Kevin C.", "k@startup.io", "Cool Startup SAS")

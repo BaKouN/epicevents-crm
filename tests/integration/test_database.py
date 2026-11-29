@@ -9,9 +9,11 @@ def test_session_can_query_the_database():
     engine = create_db_engine("sqlite:///:memory:")
     with create_session_factory(engine)() as session:
         assert session.execute(text("SELECT 1")).scalar() == 1
+    engine.dispose()  # ferme la connexion gardée par le pool
 
 
 def test_sqlite_foreign_keys_are_enforced():
     engine = create_db_engine("sqlite:///:memory:")
     with engine.connect() as connection:
         assert connection.execute(text("PRAGMA foreign_keys")).scalar() == 1
+    engine.dispose()

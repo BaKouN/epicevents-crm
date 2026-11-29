@@ -35,11 +35,6 @@ def list_clients(session, me, mine: bool = False) -> list[Client]:
     return client_repo.list_all(session, commercial_id=me.id if mine else None)
 
 
-def get_client(session, me, client_id: int) -> Client:
-    require(me, Action.CLIENT_READ)
-    return _get(session, client_id)
-
-
 def create_client(session, me, full_name, email, phone, company_name) -> Client:
     """Le client est automatiquement associé au commercial qui le crée (cahier des charges)."""
     require(me, Action.CLIENT_CREATE)

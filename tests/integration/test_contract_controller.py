@@ -110,3 +110,8 @@ def test_filters_unsigned_unpaid_and_mine(session, dawn, bill, jane, kevin):
     assert set(controller.list_contracts(session, bill, unpaid=True)) == {unpaid_unsigned, janes}
     assert set(controller.list_contracts(session, bill, mine=True)) == {paid_signed, unpaid_unsigned}
     assert controller.list_contracts(session, bill, mine=True, unpaid=True) == [unpaid_unsigned]
+
+
+def test_unknown_contract_is_reported(session, dawn):
+    with pytest.raises(NotFound):
+        controller.update_contract(session, dawn, 999, total_amount="10")

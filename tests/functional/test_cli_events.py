@@ -8,11 +8,6 @@ from epicevents.models import Event, RoleName
 from tests.factories import make_client, make_collaborator, make_contract, make_event
 
 
-@pytest.fixture(autouse=True)
-def paris(monkeypatch):
-    monkeypatch.setenv("EPIC_TIMEZONE", "Europe/Paris")
-
-
 @pytest.fixture()
 def bill(session):
     return make_collaborator(session, RoleName.COMMERCIAL, email="bill@epicevents.io", number="EMP-002")

@@ -5,14 +5,10 @@ from sqlalchemy import text
 
 from epicevents.auth.permissions import PermissionDenied
 from epicevents.controllers import events as controller
+from epicevents.controllers.errors import NotFound
 from epicevents.models import RoleName
 from epicevents.validators import ValidationError, to_local
 from tests.factories import make_client, make_collaborator, make_contract
-
-
-@pytest.fixture(autouse=True)
-def paris(monkeypatch):
-    monkeypatch.setenv("EPIC_TIMEZONE", "Europe/Paris")
 
 
 @pytest.fixture()
@@ -147,3 +143,29 @@ def test_filters_unassigned_and_mine(session, dawn, bill, kate, signed):
     assert controller.list_events(session, dawn, unassigned=True) == [unassigned]
     assert controller.list_events(session, kate, mine=True) == [assigned]
     assert len(controller.list_events(session, bill)) == 2
+
+
+def test_unknown_contract_or_event_is_reported(session, dawn, bill, kate):
+    with pytest.raises(NotFound, match="contrat"):
+        controller.create_event(session, bill, 999, "X", "2026-06-04 15:00", "2026-06-04 18:00", "Lieu", "10")
+    with pytest.raises(NotFound, match="événement"):
+        controller.assign_support(session, dawn, 999, kate.id)
+
+
+def test_deactivated_support_cannot_be_assigned(session, dawn, bill, kate, signed):
+    event = create_wedding(session, bill, signed)
+    kate.is_active = False
+    session.commit()
+
+    with pytest.raises(ValidationError, match="désactivé"):
+        controller.assign_support(session, dawn, event.id, kate.id)
+    assert event.support_contact is None
+
+
+@pytest.mark.parametrize("field, value", [("name", " "), ("location", " "), ("attendees", "-1"), ("start", "demain")])
+def test_updates_are_validated_like_creations(session, dawn, bill, kate, signed, field, value):
+    event = create_wedding(session, bill, signed)
+    controller.assign_support(session, dawn, event.id, kate.id)
+
+    with pytest.raises(ValidationError):
+        controller.update_event(session, kate, event.id, **{field: value})

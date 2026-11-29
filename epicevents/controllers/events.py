@@ -41,11 +41,6 @@ def list_events(session, me, mine=False, unassigned=False) -> list[Event]:
     return event_repo.list_filtered(session, me.id if mine else None, unassigned)
 
 
-def get_event(session, me, event_id: int) -> Event:
-    require(me, Action.EVENT_READ)
-    return _get(session, event_id)
-
-
 def create_event(session, me, contract_id, name, start, end, location, attendees, notes="") -> Event:
     contract = contract_repo.get(session, contract_id)
     if contract is None:
