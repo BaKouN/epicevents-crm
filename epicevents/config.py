@@ -19,6 +19,7 @@ class Settings:
 
     database_url: str
     environment: str
+    jwt_secret: str
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -27,6 +28,8 @@ class Settings:
         return cls(
             database_url=os.getenv("DATABASE_URL", default_db),
             environment=os.getenv("EPIC_ENV", "development"),
+            # Vide par défaut : le module des jetons refuse de signer sans vrai secret.
+            jwt_secret=os.getenv("EPIC_JWT_SECRET", ""),
         )
 
 
