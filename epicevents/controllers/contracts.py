@@ -62,11 +62,16 @@ def update_contract(session, me, contract_id, total_amount=None, remaining_amoun
     return contract
 
 
-def sign_contract(session, me, contract_id) -> Contract:
-    contract = _get(session, contract_id)
+def check_can_sign(me, contract) -> None:
+    """Droit de modifier ce contrat, et contrat pas encore signé."""
     require(me, Action.CONTRACT_UPDATE, contract)
     if contract.is_signed:
-        raise ValidationError(f"Le contrat n°{contract_id} est déjà signé.")
+        raise ValidationError(f"Le contrat n°{contract.id} est déjà signé.")
+
+
+def sign_contract(session, me, contract_id) -> Contract:
+    contract = _get(session, contract_id)
+    check_can_sign(me, contract)
     contract.is_signed = True
     session.commit()
     return contract

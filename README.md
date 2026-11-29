@@ -82,6 +82,15 @@ python epicevents.py clients update <id> --phone "+33 6 00 00 00 00"   # seuleme
 python epicevents.py clients reassign <id> <commercial_id>             # gestion : confier à un autre commercial actif
 ```
 
+## Contrats
+
+```bash
+python epicevents.py contracts list [--mine] [--unsigned] [--unpaid]   # filtres combinables
+python epicevents.py contracts create --client-id 1 --total 1500,50   # gestion ; naît non signé
+python epicevents.py contracts update <id> --remaining 500            # gestion, ou commercial du client
+python epicevents.py contracts sign <id>                              # définitif : jamais annulé
+```
+
 ## Tests et qualité
 
 ```bash
